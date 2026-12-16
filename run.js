@@ -443,7 +443,7 @@ function paintFlag(c, up) {
 
 /* ============================================================ the view, layout and state */
 const PS = 168;           // pony sprite box, logical units
-const PH = { JV: 740, JV2: 900, G: 2400 }; // a lower first jump so the double jump is the big one
+const PH = { JV: 640, JV2: 930, G: 2400 }; // a lower first jump so the double jump is the big one
 const HB = { l: -32, r: 36, t: -96, b: -4 }; // pony hitbox from the feet
 let EL = null, CV = null, CTX = null;
 const V = { cssW: 0, cssH: 0, dpr: 1, s: 1, k: 1, vw: 0, vh: 0, gy: 0, gb: 0, ceil: -300 };
@@ -542,10 +542,16 @@ function buildLevel(wi, li, canFly) {
     plat: x => { let xx = x + 90; [-120, -200, -130].forEach(h => { plats.push({ x: xx, w: 200, y: h }); for (let j = 0; j < 3; j++) gem(xx + 40 + j * 60, h - 58); xx += 290; }); if (r() < .6) { const t = pickR(r, obs); if (t !== 'puff') ob(t, x + 420); } return xx + 40; },
     bounce: x => { const o = ob('bouncy', x + 100), v = 1250, Tb = 2 * v / PH.G; for (let i = 1; i < 8; i++) { const t = i / 8 * Tb, h = v * t - PH.G * t * t / 2; (i === 4 ? star : gem)(o.x + o.w / 2 + speed * t, -(h + 60)); } return o.x + speed * Tb + 140; },
     roll: x => { const o = ob('snowball', x + 600); o.vx = -105; for (let i = 0; i < 3; i++) gem(x + 120 + i * 54, -150); return x + 380; },
+    // three in a row, each one jump apart
+    trio: x => { let xx = x + 120; for (let i = 0; i < 3; i++) { const t = pickR(r, obs.filter(q => q !== 'puff')) || 'log', o = ob(t, xx); arc(o.x + o.w / 2, 3); xx = o.x + o.w + speed * T * 1.15 + 50; } return xx; },
+    // low steps to hop up, with something to jump over underneath
+    steps: x => { let xx = x + 100; [-70, -125, -180].forEach((h, i) => { plats.push({ x: xx, w: 150, y: h }); for (let j = 0; j < 2; j++) gem(xx + 45 + j * 60, h - 58); if (i === 1) { const t = pickR(r, obs.filter(q => q !== 'puff')) || 'log'; ob(t, xx + 10); } xx += 210; }); return xx + 60; },
+    // grumpy clouds hanging low: stay on the ground and run under them
+    duck: x => { const n = 2 + (r() < .5 ? 1 : 0); let xx = x + 140; for (let i = 0; i < n; i++) { const o = ob('puff', xx, -112); o.hi = 1; xx += OB.puff[0] + 70; } for (let j = 0; j < n * 3; j++) gem(x + 150 + j * 52, -40); return xx + 40; },
     skyrun: x => { let xx = x; if (!canFly) { ents.push({ k: 'feather', x: x + 30, y: -86 }); xx += 140; } const n = 12; for (let i = 0; i < n; i++) gem(xx + 150 + i * 62, -210 - Math.sin(i / (n - 1) * Math.PI) * 90); star(xx + 150 + n * 62 + 30, -250); return xx + 150 + n * 62 + 140; },
   };
   const wts = [['gems', 2], ['hop', 7], ['special', .8], ['sky', .7]];
-  if (!(wi === 0 && li === 0)) wts.push(['hop2', 1.6 + d * 2.6]);
+  if (!(wi === 0 && li === 0)) { wts.push(['hop2', 1.6 + d * 2.6], ['trio', 1.4 + d * 2], ['steps', 1.3], ['duck', 1 + d]); }
   if (W.gaps) wts.push(['gap', 1.1 + d * 1.6]);
   if (W.plats) wts.push(['plat', 1.1]);
   if (W.bounce) wts.push(['bounce', 1.6]);
@@ -819,7 +825,8 @@ function step(dt) {
       if (e.hitT > 0) e.hitT -= sdt;
       if (e.sq > 0) e.sq -= sdt * 4;
       let oy1 = e.y, oy0 = e.y - e.h;
-      if (e.type === 'puff') { const b = Math.sin(G.t * 2.4 + e.x * .01) * 12; oy1 = -26 + b; oy0 = oy1 - e.h; e.by = oy1; }
+      if (e.type === 'puff' && e.hi) { const b = Math.sin(G.t * 2.4 + e.x * .01) * 6; oy1 = e.y + b; oy0 = oy1 - e.h; e.by = oy1; }
+      else if (e.type === 'puff') { const b = Math.sin(G.t * 2.4 + e.x * .01) * 12; oy1 = -26 + b; oy0 = oy1 - e.h; e.by = oy1; }
       if (e.tut && !e.done && !G.tutOn && e.x - p.x < 230 && e.x - p.x > 0 && p.ground) { G.tutOn = e; e.t0 = G.t; hint('jump'); US.say('Jump!'); }
       if (noHit) continue;
       const ox0 = e.x + 8, ox1 = e.x + e.w - 8, top = oy0 + 8;
