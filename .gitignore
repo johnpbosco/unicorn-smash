@@ -1,2 +1,4 @@
 HANDOFF.md
 chk_*.png
+*.png
+!icons/*.png
