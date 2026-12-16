@@ -57,22 +57,22 @@ const FOES = {
 };
 const FOE_ORDER = ['puff', 'fuzz', 'moth', 'frost', 'storm', 'bigpuff', 'bigfuzz', 'bigmoth', 'bigfrost', 'bigstorm', 'mini', 'king'];
 const AREAS = [
-  { id: 'meadow', name: 'Meadow', sky: ['#dff7d2', '#c2efb4'], ink: '#3f8a4a', stops: [['puff'], ['fuzz'], ['moth'], ['king']] },
-  { id: 'cave', name: 'Cave', sky: ['#ece2ff', '#d4c2f4'], ink: '#7a55c8', stops: [['fuzz', 'moth'], ['frost'], ['frost', 'fuzz'], ['king']] },
-  { id: 'clouds', name: 'Clouds', sky: ['#e2f3ff', '#c4e4ff'], ink: '#3d86d6', stops: [['puff', 'storm'], ['storm', 'moth'], ['bigpuff'], ['storm', 'frost', 'puff'], ['king']] },
-  { id: 'castle', name: 'Castle', sky: ['#ffe6f3', '#ffcfe5'], ink: '#d0508f', stops: [['bigfrost', 'bigfuzz'], ['bigmoth', 'bigstorm'], ['bigfuzz', 'frost', 'bigmoth'], ['bigstorm', 'bigpuff', 'bigfrost'], ['king']] },
+  { id: 'meadow', name: 'Meadow', sky: ['#dff7d2', '#c2efb4'], ink: '#3f8a4a', stops: [['puff', 'fuzz'], ['fuzz', 'moth'], ['puff', 'moth', 'fuzz'], ['king', 'puff']] },
+  { id: 'cave', name: 'Cave', sky: ['#ece2ff', '#d4c2f4'], ink: '#7a55c8', stops: [['fuzz', 'moth'], ['frost', 'puff'], ['frost', 'fuzz', 'moth'], ['king', 'frost']] },
+  { id: 'clouds', name: 'Clouds', sky: ['#e2f3ff', '#c4e4ff'], ink: '#3d86d6', stops: [['puff', 'storm'], ['storm', 'moth'], ['bigpuff', 'puff'], ['storm', 'frost', 'puff'], ['king', 'storm']] },
+  { id: 'castle', name: 'Castle', sky: ['#ffe6f3', '#ffcfe5'], ink: '#d0508f', stops: [['bigfrost', 'bigfuzz'], ['bigmoth', 'bigstorm'], ['bigfuzz', 'frost', 'bigmoth'], ['bigstorm', 'bigpuff', 'bigfrost'], ['king', 'bigfrost']] },
 ];
 const STOPS = [];
-AREAS.forEach((a, ai) => a.stops.forEach((foes, i) => STOPS.push({ id: a.id + '-' + i, area: a, tier: ai, i, foes, boss: foes[0] === 'king', idx: STOPS.length })));
+AREAS.forEach((a, ai) => a.stops.forEach((foes, i) => STOPS.push({ id: a.id + '-' + i, area: a, tier: ai, i, foes, boss: foes.includes('king'), idx: STOPS.length })));
 const FINAL = STOPS[STOPS.length - 1].id;
 /* difficulty by area. Meadow is a soft landing. */
 /* win = target width (share of the track), pass = seconds for the star to cross,
    drift = how far the target slides about, shrink = how much it closes up while she waits */
 const TIER = [
-  { hp: 14, boss: 36, dmg: [1, 2], hit: .5, win: .30, pass: 1.45 },
-  { hp: 20, boss: 55, dmg: [2, 3], hit: .72, win: .24, pass: 1.2 },
-  { hp: 26, boss: 75, dmg: [2, 4], hit: .82, win: .20, pass: 1.0, drift: .18 },
-  { hp: 32, boss: 95, dmg: [3, 6], hit: .88, win: .17, pass: .85, drift: .22, shrink: .35 },
+  { hp: 34, boss: 80, dmg: [2, 3], hit: .6, win: .30, pass: 1.45 },
+  { hp: 50, boss: 125, dmg: [2, 4], hit: .72, win: .24, pass: 1.2 },
+  { hp: 68, boss: 165, dmg: [3, 5], hit: .8, win: .20, pass: 1.0, drift: .18 },
+  { hp: 86, boss: 205, dmg: [4, 7], hit: .86, win: .17, pass: .85, drift: .22, shrink: .35 },
 ];
 const LV = [0, 15, 40, 75, 120, 180, 250, 330, 420, 520];
 const levelOf = xp => { let l = 1; for (let i = 1; i < LV.length; i++) if (xp >= LV[i]) l = i + 1; return l; };
@@ -476,6 +476,10 @@ body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 .bt-tm .zone.miss { filter: grayscale(.85); opacity: .7; }
 .bt-txt.perfect { font-size: clamp(42px, 8vw, 80px); color: transparent; background: linear-gradient(90deg, #ff7b9c, #ffb347, #ffe066, #7be08f, #6fc2ff, #b48cff); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 4px 0 #8a5bd6) drop-shadow(0 8px 10px #5a3a8655); padding: 0 8px; }
 .bt-txt.blast { font-size: clamp(46px, 10vw, 110px); z-index: 5; }
+.bt-move.rb { background: linear-gradient(160deg, #ff8fb0 0%, #ffb067 20%, #ffe066 38%, #86e09a 56%, #72c4ff 74%, #b496ff 100%); box-shadow: 0 7px 0 #8a6bd6, 0 12px 22px #5a3a8640; -webkit-text-stroke: 1.4px #7a4fc0; paint-order: stroke fill; text-shadow: 0 2px 0 #7a4fc0; }
+.bt-move.rb .ic { box-shadow: 0 0 0 3px #fff8, inset 0 -4px 0 #0001; }
+.bt-move.rb:active { box-shadow: 0 2px 0 #8a6bd6; }
+@media (min-width: 901px) { .bt-mrow.lots .who { display: none; } .bt-mrow.lots .bt-move { max-width: 180px; min-height: 108px; font-size: 19px; } }
 @media (max-width: 900px) { .bt-mrow.lots { flex-wrap: wrap; } .bt-mrow.lots .who { display: none; } .bt-mrow.lots .bt-move { flex: 1 1 30%; min-height: 84px; flex-direction: row; gap: 8px; } .bt-mrow.lots .bt-move .ic { width: 50px; height: 50px; } }
 @media (max-width: 700px) { .bt-mrow.many { flex-wrap: wrap; gap: 8px; } .bt-mrow.many .who { display: none; } .bt-mrow.many .bt-move { flex: 1 1 30%; min-height: 76px; flex-direction: row; gap: 6px; font-size: 16px; border-radius: 24px; padding: 6px; } .bt-mrow.many .bt-move .ic { width: 44px; height: 44px; flex: none; } .bt-mrow.many .bt-move .cdn { width: 44px; height: 44px; left: 8px; top: 50%; transform: translateY(-50%); font-size: 26px; } .bt-rb { height: 22px; } .bt-tags span { width: 24px; height: 24px; } .bt-tags { height: 24px; } }
 @media (max-width: 560px) { .bt-mrow { gap: 8px; } .bt-mrow .who { display: none; } }
@@ -604,6 +608,7 @@ function endBattle() {
 const arcs = (cx, cy, r, sw) => RB.map((c, k) => { const rr = r - k * sw; return `<path d="M${cx - rr} ${cy}A${rr} ${rr} 0 0 1 ${cx + rr} ${cy}" stroke="${c}" stroke-width="${sw + .6}" fill="none"/>`; }).join('');
 const RIC = {
   meter: `<svg viewBox="0 0 48 30" aria-hidden="true">${arcs(24, 28, 22, 3.2)}</svg>`,
+  shooter: () => `<svg viewBox="0 0 48 48" aria-hidden="true">${arcs(24, 38, 21, 3.6)}<path d="M38 6l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff" stroke="#ffb52e" stroke-width="2" stroke-linejoin="round"/></svg>`,
   arrow: () => `<svg viewBox="0 0 48 48" aria-hidden="true">${RB.map((c, k) => { const d = (k - 2.5) * 2.6; return `<path d="M${6 + d * .7} ${42 + d * .7 - 0}L${30 + d * .7} ${18 + d * .7}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}<path d="M26 10l18-6-6 18z" fill="#fff" stroke="#9a6bd6" stroke-width="3" stroke-linejoin="round"/></svg>`,
   prism: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#f4eeff" stroke="#9a6bd6" stroke-width="3"/><g clip-path="url(#btPrC)"><clipPath id="btPrC"><path d="M24 7l13 5v10c0 8-6 15-13 18-7-3-13-10-13-18V12z"/></clipPath>${RB.map((c, k) => `<rect x="${8 + k * 5.4}" y="0" width="5.6" height="48" fill="${c}" opacity=".85" transform="rotate(20 24 24)"/>`).join('')}</g><path d="M17 18l5-5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
   bridge: () => `<svg viewBox="0 0 48 48" aria-hidden="true">${arcs(24, 40, 20, 2.6)}<g fill="#fff" stroke="#c9b6ff" stroke-width="1.5"><circle cx="6" cy="40" r="5"/><circle cx="11" cy="42" r="4"/><circle cx="42" cy="40" r="5"/><circle cx="37" cy="42" r="4"/></g></svg>`,
@@ -618,7 +623,7 @@ const ROLE_IC = {
 /* ---------- foes */
 function makeFoe(id, i) {
   const b = B, F = FOES[id], T = b.T;
-  const base = F.boss ? T.boss : F.mini ? T.hp * .45 : T.hp * (F.big ? 1.3 : 1);
+  const base = F.boss ? T.boss : F.mini ? T.hp * .45 : T.hp * (F.big ? 1.5 : 1);
   const f = { id, F, i, max: Math.max(4, Math.round(base * b.scale)), hp: 0, happy: false, sleep: 0, freeze: 0, dance: 0, skip: 0, charge: 0, phase: 1, turnN: 0, armor: false,
     role: F.kind === 'storm' ? 'float' : F.kind === 'moth' ? 'pout' : '', high: false, downT: 0, upT: 0 };
   f.high = f.role === 'float';
@@ -638,7 +643,7 @@ function tapFoe(i) {
   setTarget(i, true);
   const likes = (WEAK[f.F.kind] || []).slice(0, 2).map(id => US.powers.get(id).name);
   let line = f.F.name + '!';
-  if (f.high) line += ' It is floating too high! Try a rainbow arrow, stars, snow or a splash!';
+  if (f.high) line += ' It is floating too high! Try the Rainbow Shooter, stars, snow or a splash!';
   else if (f.charge) line += ' It is winding up! Use a shield!';
   else if (f.armor) line += ' Cheer up the little clouds first!';
   else if (f.role === 'pout') line += ' It makes friends grumpy again!';
@@ -652,7 +657,7 @@ function startBattle(stop) {
   const tp = team();
   const T = TIER[stop.tier];
   B = {
-    stop, tier: stop.tier, T, scale: [.72, .88, 1][tp.length - 1], round: 0, target: 0, shield: null, dodge: 0, prism: null, rainbow: clamp(+BS().rainbow || 0, 0, 100), combo: 0, dead: false, friends: [],
+    stop, tier: stop.tier, T, scale: [.8, .9, 1][tp.length - 1], round: 0, target: 0, shield: null, dodge: 0, prism: null, rainbow: clamp(+BS().rainbow || 0, 0, 100), combo: 0, dead: false, friends: [],
     ponies: tp.map(p => { const lv = ponyLevel(p); const max = 14 + lv * 4; return { pony: p, lv, max, sp: max, mag: 1 + .12 * (lv - 1), nap: false, frames: null, fi: 0, drawn: -1, cast: 0, cd: {} }; }),
     foes: [],
   };
@@ -1145,7 +1150,7 @@ function timing() {
       } else if (grade === 'great') { zone.classList.add('hit'); US.sfx('chime'); burst(mid, 'star', 20, { g: 0 }); floatText('Great!', at, 'good', 900); }
       else if (grade === 'good') { US.sfx('pop'); burst(mid, 'star', 8, { g: 0, max: 4 }); floatText('Good!', at, 'soft', 800); }
       else { US.sfx('boop'); zone.classList.add('miss'); floatText(tapped ? 'Oops!' : 'Too slow!', at, 'soft', 800); }
-      const gain = { perfect: 14 + Math.min(9, 3 * (b.combo - 1)), great: 8, good: 4, miss: 0 }[grade];
+      const gain = { perfect: 10 + Math.min(6, 2 * (b.combo - 1)), great: 5, good: 2, miss: 0 }[grade];
       updateRainbow();
       b.lastGrade = grade;
       setTimeout(() => { el.classList.remove('on'); el.innerHTML = ''; b.tm = null; res({ mult, grade, gain }); }, grade === 'perfect' ? 560 : 340);
@@ -1185,22 +1190,25 @@ async function runBattle(b) {
     }
   }
 }
+const RBK = ['rainbow', 'prism', 'bridge'];
 const COOL = { power: 1, hug: 1, prism: 3, bridge: 3 };
 function movesFor(P) {
   const b = B, pw = US.powers.get(P.pony.power), lv = P.lv;
   const list = [];
-  if (b.rainbow >= 100) list.push({ key: 'blast', name: 'Rainbow Blast', short: 'RAINBOW!', type: 'blast', pw });
-  list.push(lv >= 3 ? { key: 'shot', name: 'Rainbow Arrow', short: 'Arrow', type: 'attack', basic: true, arrow: true, power: 0, pw, tpw: RPW() } : { key: 'shot', name: 'Sparkle Shot', short: 'Sparkle', type: 'attack', basic: true, power: 0, pw });
+  if (b.rainbow >= 100) list.push({ key: 'blast', name: 'Rainbow Blast', short: 'BLAST!', type: 'blast', pw });
+  list.push({ key: 'shot', name: 'Sparkle Shot', short: 'Sparkle', type: 'attack', basic: true, power: 0, pw });
+  list.push({ key: 'rainbow', name: 'Rainbow Shooter', short: 'Rainbow', type: 'attack', basic: true, rbw: true, reach: true, power: 0, pw, tpw: RPW(), cool: 1 });
   const bm = pw.battleMove;
   list.push(Object.assign({ key: 'power', short: bm.name }, bm, { pw, cool: bm.type === 'attack' || bm.type === 'multi' ? 1 : 2 }));
   list.push({ key: 'hug', name: 'Cheer Hug', short: 'Hug', type: 'hug', power: 0, pw, cool: 1 });
-  if (lv >= 3) list.push({ key: 'prism', name: 'Prism Shield', short: 'Prism', type: 'prism', pw, cool: 3 });
-  if (lv >= 6 && b.ponies.some(Q => Q !== P && !Q.nap)) list.push({ key: 'bridge', name: 'Rainbow Bridge', short: 'Bridge', type: 'bridge', pw, cool: 3 });
+  if (lv >= 2) list.push({ key: 'prism', name: 'Prism Shield', short: 'Prism', type: 'prism', pw, cool: 3 });
+  if (lv >= 4 && b.ponies.some(Q => Q !== P && !Q.nap)) list.push({ key: 'bridge', name: 'Rainbow Bridge', short: 'Bridge', type: 'bridge', pw, cool: 3 });
   return list;
 }
 function moveIcon(m) {
   if (m.key === 'blast') return RIC.blast();
-  if (m.key === 'shot') return m.arrow ? RIC.arrow() : IC.sparkle(m.pw.color);
+  if (m.key === 'shot') return IC.sparkle(m.pw.color);
+  if (m.key === 'rainbow') return RIC.shooter();
   if (m.key === 'hug') return IC.hug();
   if (m.key === 'prism') return RIC.prism();
   if (m.key === 'bridge') return RIC.bridge();
@@ -1208,10 +1216,10 @@ function moveIcon(m) {
 }
 function moveGrad(m) {
   const c = m.pw.color;
-  return { blast: ['#ff9ac4', '#b48cff', '#6f5bd6'], shot: m.arrow ? ['#ffe27a', '#ff9a5c', '#d8673a'] : ['#ffe27a', '#ffb52e', '#db8b10'], hug: ['#ff9ac4', '#ff6f9f', '#d84a7a'], prism: ['#d9c8ff', '#9a7bff', '#6f52d6'], bridge: ['#9fe8ff', '#4fb8f0', '#2d86c4'] }[m.key] || [mix(c, '#ffffff', .2), c, mix(c, '#000000', .25)];
+  return { blast: ['#ff9ac4', '#b48cff', '#6f5bd6'], rainbow: ['#ffe066', '#b496ff', '#8a6bd6'], shot: ['#ffe27a', '#ffb52e', '#db8b10'], hug: ['#ff9ac4', '#ff6f9f', '#d84a7a'], prism: ['#d9c8ff', '#9a7bff', '#6f52d6'], bridge: ['#9fe8ff', '#4fb8f0', '#2d86c4'] }[m.key] || [mix(c, '#ffffff', .2), c, mix(c, '#000000', .25)];
 }
 const targets = m => m.type === 'attack' || m.type === 'multi' || m.type === 'status' || m.type === 'bridge';
-const canReach = m => m.arrow || m.type === 'bridge' || m.type === 'blast' || m.type === 'multi' || m.id === 'splashWave' || m.effect === 'freeze' || m.effect === 'sleep';
+const canReach = m => m.reach || m.type === 'bridge' || m.type === 'blast' || m.type === 'multi' || m.id === 'splashWave' || m.effect === 'freeze' || m.effect === 'sleep';
 const guards = m => m.type === 'shield' || m.type === 'dodge' || m.type === 'prism';
 function applyHints(cur) {
   const b = B; if (!b || !cur) return;
@@ -1241,7 +1249,7 @@ function ponyTurn(P, first) {
   const c = P.pony.body && /^#/.test(P.pony.body) ? P.pony.body : '#ffd0e6';
   row.className = 'bt-mrow' + (moves.length > 4 ? ' many' : '') + (moves.length > 5 ? ' lots' : '');
   row.innerHTML = `<div class="who"><div style="background:${c}">${US.pony.svg(P.pony, { view: 'head', size: 92, aura: false, shadow: false })}</div></div>` +
-    moves.map(m => { const g = moveGrad(m), cd = P.cd[m.key] || 0; return `<button class="bt-move${m.key === 'blast' ? ' blast' : ''}${cd ? ' cd' : ''}" data-k="${m.key}" style="--c1:${g[0]};--c2:${g[1]};--c3:${g[2]}" aria-label="${esc(m.name)}" data-quiet><span class="ic">${moveIcon(m)}</span><span class="nm">${esc(m.short)}</span><b class="bdg"></b>${cd ? `<b class="cdn">${cd}</b>` : ''}</button>`; }).join('');
+    moves.map(m => { const g = moveGrad(m), cd = P.cd[m.key] || 0; return `<button class="bt-move${m.key === 'blast' ? ' blast' : RBK.includes(m.key) ? ' rb' : ''}${cd ? ' cd' : ''}" data-k="${m.key}" style="--c1:${g[0]};--c2:${g[1]};--c3:${g[2]}" aria-label="${esc(m.name)}" data-quiet><span class="ic">${moveIcon(m)}</span><span class="nm">${esc(m.short)}</span><b class="bdg"></b>${cd ? `<b class="cdn">${cd}</b>` : ''}</button>`; }).join('');
   mv.classList.remove('hide', 'wait');
   const btns = Array.from(row.querySelectorAll('.bt-move'));
   b.cur = { P, moves, btns }; applyHints(b.cur); updateHints();
@@ -1284,12 +1292,13 @@ async function tooHigh(f, from, pw) {
   await beam(from, { x: foePt(f).x - 40, y: foePt(f, 1.1).y }, pw.id, { w: .7, travel: 300, hold: 200 });
   f.el.querySelector('.fb').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14%)' }, { transform: 'translateY(0)' }], { duration: 600, easing: 'ease-out' });
   floatText('Too high!', foePt(f, .1), 'soft', 1200);
-  US.say('Too high! Try a rainbow arrow, stars, snow or a splash!');
+  US.say('Too high! Try the Rainbow Shooter, stars, snow or a splash!');
   US.sfx('boop');
   await sleep(700);
 }
 async function doMove(P, m) {
   const b = B, pw = m.pw;
+  newMove(m.type === 'bridge' ? 'bridge' : 'normal');
   if (m.type === 'blast') return rainbowBlast();
   let bonus = 1, gain = 0;
   if (!guards(m)) { await sleep(120); US.say('Tap the star!'); const r = await timing(); if (!alive(b)) throw ABORT; bonus = r.mult; gain = r.gain; }
@@ -1305,11 +1314,11 @@ async function doMove(P, m) {
   }
   if (m.type === 'attack') {
     const f = targetFoe(); if (!f) return;
-    const tp = m.tpw || pw, h = hitAmt(f, (m.basic ? (m.arrow ? 5.5 : 4) : 2 + 1.6 * m.power) * P.mag * bonus, tp); h.f = f;
+    const tp = m.tpw || pw, h = hitAmt(f, (m.basic ? (m.rbw ? 5 : 4) : 2 + 1.6 * m.power) * P.mag * bonus, tp); h.f = f;
     const to = foePt(f);
-    if (m.arrow) {
-      US.sfx('whoosh');
-      await rbeam(horn, to, { w: .5, travel: 300, hold: 260, arrow: true, lift: .12 });
+    if (m.rbw) {
+      US.sfx('whoosh'); gain += 3;
+      await rbeam(horn, to, { w: .75, travel: 340, hold: 420, lift: .2 });
       knockDown(f);
       for (let i = 0; i < 2; i++) part({ x: to.x, y: to.y + 20, rot: 0, vr: 0, shape: 'rainbow', s: 26 + i * 14, grow: 3, max: 30, c: '#fff', fadeIn: 2 });
     } else if (m.id === 'splashWave') {
@@ -1322,7 +1331,7 @@ async function doMove(P, m) {
     if (m.id === 'sunFlare') { FX.flash = { x: to.x, y: to.y, t0: performance.now(), dur: 700 }; for (let i = 0; i < 14; i++) part({ x: to.x, y: to.y, rot: i * TAU / 14, vr: .01, shape: 'ray', s: 10, grow: 2.6, max: 30, c: i % 2 ? '#ffc24d' : '#fff1a6' }); }
     if (m.id === 'rainbowBurst') { for (let i = 0; i < 3; i++) part({ x: to.x, y: to.y + 30, rot: 0, vr: 0, shape: 'rainbow', s: 30 + i * 12, grow: 3.5, max: 34 + i * 6, c: '#fff', fadeIn: 2 }); }
     say(h); landed = true;
-    await cheer(f, h.amt, tp, { sup: h.sup, big: !m.basic || m.arrow });
+    await cheer(f, h.amt, tp, { sup: h.sup, big: !m.basic || m.rbw });
     if (m.push && !f.happy) {
       f.el.querySelector('.fb').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(18%) rotate(8deg)' }, { transform: 'translateX(0)' }], { duration: 700, easing: 'ease-out' });
       if (Math.random() < .5) { f.skip = 1; floatText('Splash!', foePt(f, .1), 'soft'); }
@@ -1425,12 +1434,13 @@ async function doMove(P, m) {
     floatText('Hug!', { x: p.x, y: p.y - 30 }, 'good');
     await sleep(300);
   }
-  addRainbow(gain + (landed ? 6 : 0));
+  addRainbow(gain + (landed ? 3 : 0));
   await sleep(350);
 }
 
 /* ================================================================ RAINBOW BLAST */
 async function rainbowBlast() {
+  newMove('blast');
   const b = B, rpw = US.powers.get('rainbow') || { id: 'rainbow' };
   b.rainbow = 0; b.combo = 0; b.rbSaid = false; updateRainbow(); saveRainbow();
   const team = b.ponies.filter(P => !P.nap).length ? b.ponies.filter(P => !P.nap) : b.ponies;
@@ -1493,11 +1503,16 @@ function heal(Q, amt) {
   updatePonyUI(Q);
   squash(Q.el.querySelector('.pb'), -.6);
 }
+function newMove(kind) { const b = B; if (!b) return; b.mv = (b.mv || 0) + 1; b.mvKind = kind; }
 /* add happiness to a foe, with all the sparkle */
 async function cheer(f, amt, pw, o) {
   o = o || {};
   const b = B; if (f.happy) return;
   const to = foePt(f);
+  // never befriended in one go: each move may fill only part of the meter
+  const k = b.mvKind === 'blast' ? (f.F.boss ? .25 : .6) : b.mvKind === 'bridge' ? (f.F.boss ? .2 : .45) : (f.F.boss ? .15 : .35);
+  if (f.mvId !== b.mv) { f.mvId = b.mv; f.mvSum = 0; }
+  amt = Math.max(0, Math.min(amt, f.max * k - f.mvSum)); f.mvSum += amt;
   f.hp = Math.min(f.max, f.hp + amt);
   // the King changes before he can be cheered all the way
   if (f.F.boss && f.phase === 1 && f.hp >= f.max * .5) f.hp = Math.min(f.hp, f.max * .52);
@@ -1522,7 +1537,7 @@ async function bossSplit(f) {
   US.sfx('crack'); shake(6);
   f.el.querySelector('.sq').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.75)' }, { transform: 'scale(.85,1.2)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
   for (let i = 0; i < 18; i++) part({ x: p.x, y: p.y, vx: rnd(-6, 6), vy: rnd(-5, 2), ay: .1, drag: .95, shape: 'puff', s: rnd(14, 26), c: '#dcd8ee', max: 50 });
-  const n = [1, 2, 2, 3][b.tier];
+  const n = [1, 2, 2, 2][b.tier];
   for (let i = 0; i < n; i++) spawnFoe('mini', p, i);
   f.armor = true; updateFoeUI(f);
   const m0 = b.foes.find(x => x.F.mini && !x.happy); if (m0) setTarget(m0.i);
@@ -1565,7 +1580,7 @@ async function befriend(f) {
   US.celebrate('small', { x: pg.x, y: pg.y, colors: [H.body, H.out, H.acc, '#ffd34d', '#ffffff'] });
   b.friends.push(f.id);
   // happy friends leave rainbow sparkles that charge the meter
-  if (!f.F.boss) rainbowSparkles(p, f.F.mini ? 10 : 18);
+  if (!f.F.boss) rainbowSparkles(p, f.F.mini ? 6 : 12);
   const king = b.foes.find(x => x.F.boss && !x.happy);
   if (f.F.mini && king && !b.foes.some(x => x.F.mini && !x.happy)) { king.armor = false; updateFoeUI(king); setTimeout(() => { if (alive(b)) { floatText('Armor gone!', foePt(king, .1), 'good', 1400); US.say('The cloud armor is gone! Cheer up the King!'); } }, 600); }
   else US.say(f.F.boss ? 'Hooray! The Cloud King is happy now!' : "They're happy now!");
@@ -1597,7 +1612,7 @@ async function foeTurn(f) {
   }
   if (f.sleep > 0) { f.sleep--; floatText('Zzz...', foePt(f, .05), 'soft', 1000); squash(sq, .3); if (!f.sleep) { updateFoeUI(f); floatText('Yawn!', foePt(f, .05), 'soft', 900); } await sleep(900); return; }
   if (f.freeze > 0) { f.freeze--; floatText('Brrr!', foePt(f, .05), 'soft', 1000); sq.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 400, iterations: 2 }); await sleep(900); updateFoeUI(f); return; }
-  if (f.dance > 0) { f.dance--; floatText('Dancing!', foePt(f, .05), 'soft', 1000); await sleep(500); await cheer(f, 1.5, US.powers.get('music'), { quick: true, quiet: true }); await sleep(500); if (!f.happy) updateFoeUI(f); return; }
+  if (f.dance > 0) { f.dance--; floatText('Dancing!', foePt(f, .05), 'soft', 1000); await sleep(500); newMove('normal'); await cheer(f, 1.5, US.powers.get('music'), { quick: true, quiet: true }); await sleep(500); if (!f.happy) updateFoeUI(f); return; }
   if (f.skip > 0) { f.skip--; floatText('Wet!', foePt(f, .05), 'soft', 900); await sleep(800); return; }
   const awake = b.ponies.filter(P => !P.nap); if (!awake.length) return;
   // the BIG move after a wind-up
@@ -1699,6 +1714,7 @@ async function blocked(targets, foe, big) {
     burst(mid, 'rainbow', 30, { g: 0 });
     US.sfx('sparkle'); floatText('Bounce!', mid, 'perfect', 1100);
     if (foe && !foe.happy) {
+      newMove('normal');
       await rbeam(mid, foePt(foe), { w: .8, travel: 380, hold: 420, lift: .25 });
       knockDown(foe);
       await cheer(foe, (big ? 6 : 4) * avgMag(), US.powers.get('rainbow') || { id: 'rainbow' }, { big: true });
