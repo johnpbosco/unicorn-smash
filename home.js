@@ -30,7 +30,7 @@ US.GAME_VIEWS = ['run', 'music', 'color', 'battle'];
 function homeHTML() {
   return `<div class="wrap home-layout">
     <div class="home-left">
-      <h1 class="title">Unicorn<br>Smash</h1>
+      <h1 class="title logo" aria-label="Unicorn Smash"><span class="lw w1" data-t="Unicorn"><b>Unicorn</b></span><span class="lw w2" data-t="Smash"><b>Smash</b></span><i class="ls s1"></i><i class="ls s2"></i><i class="ls s3"></i></h1>
       <div class="home-top"><div class="home-pony" id="homePony"></div></div>
     </div>
     <div class="tiles">${TILES.map((t, i) => `<button class="tile${i < 1 ? '' : ''}" data-go="${t.id}" data-say="${esc(t.say)}" style="--tb:${t.tb}" aria-label="${t.label}"><div class="ic">${t.pony ? '' : ART[t.id]}</div><span>${t.label}</span>${US.views[t.id] && US.views[t.id].placeholder ? '<span class="soon">SOON</span>' : ''}</button>`).join('')}

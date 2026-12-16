@@ -64,10 +64,13 @@ svg { display: block; }
 @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.25) rotate(-4deg); } 100% { transform: scale(1); } }
 #voiceBtn.off svg .wave { display: none; }
 #voiceBtn.off { background: #f1eaf8; }
-#sayBubble { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 140%); transition: transform .35s var(--bounce);
-  background: #fff; border-radius: 40px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; padding: 10px 22px 10px 12px; min-height: 64px; max-width: min(92vw, 640px); font-size: 22px; }
+/* the spoken-line caption sits small at the top, between the back button and the gem counters,
+   and never takes taps, so it cannot cover a button she needs */
+#sayBubble { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); z-index: 60; transform: translate(-50%, -160%); transition: transform .35s var(--bounce);
+  pointer-events: none; background: rgba(255,255,255,.94); border-radius: 30px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; min-height: 44px; max-width: min(44vw, 420px); font-size: 17px; line-height: 1.2; }
+#sayBubble .txt { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #sayBubble.on { transform: translate(-50%, 0); }
-#sayBubble .bars { display: flex; gap: 4px; align-items: center; height: 40px; width: 40px; justify-content: center; border-radius: 50%; background: var(--pink-l); }
+#sayBubble .bars { flex: none; display: flex; gap: 4px; align-items: center; height: 32px; width: 32px; justify-content: center; border-radius: 50%; background: var(--pink-l); }
 #sayBubble .bars b { width: 5px; border-radius: 3px; background: var(--pink); height: 10px; animation: talk .6s ease-in-out infinite; }
 #sayBubble .bars b:nth-child(2) { animation-delay: -.2s; } #sayBubble .bars b:nth-child(3) { animation-delay: -.4s; }
 @keyframes talk { 50% { height: 26px; } }
@@ -231,3 +234,24 @@ h2.head { text-align: center; font-size: clamp(30px, 6vw, 52px); margin: 6px 0 1
   .us-pony.anim .p-sway, .us-pony.anim .p-tail { animation-duration: 8s !important; }
   .hop.go { animation-duration: 1.1s; }
 }
+
+/* ---------- the home logo: chunky letters, white sticker outline, purple drop, the moving rainbow inside */
+@font-face { font-family: 'Lilita One'; src: url(fonts/lilita-one.woff2) format('woff2'); font-display: swap; }
+h1.logo { background: none; filter: none; animation: logoIn .9s var(--bounce) both; position: relative; padding: 6px 18px 0; color: inherit; -webkit-background-clip: border-box; background-clip: border-box; }
+h1.logo .lw { display: block; position: relative; font-family: 'Lilita One', var(--font); font-weight: 400; line-height: .92; letter-spacing: 2px; }
+h1.logo .w1 { font-size: clamp(64px, 13.5vw, 150px); transform: rotate(-4deg); animation: logoFloat 3.2s ease-in-out infinite; }
+h1.logo .w2 { font-size: clamp(84px, 18vw, 200px); transform: rotate(3deg); margin-top: -.06em; animation: logoFloat 3.2s ease-in-out -1.6s infinite; }
+h1.logo .lw::before { content: attr(data-t); position: absolute; inset: 0; color: #fff; -webkit-text-stroke: .2em #fff; paint-order: stroke fill;
+  filter: drop-shadow(0 .07em 0 #b46cff) drop-shadow(0 .12em .1em #7b3fd655); z-index: 0; }
+h1.logo .lw b { position: relative; z-index: 1; font-weight: 400; color: transparent; -webkit-text-stroke: .035em #7b3fd6;
+  background: linear-gradient(90deg, #ff5fa8, #ff9f43, #ffd93d, #4fd69c, #4fb0ff, #a466ff, #ff5fa8); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: rainbowSlide 5s linear infinite; }
+h1.logo .lw b::after { content: ''; }
+h1.logo .ls { position: absolute; width: .5em; height: .5em; font-size: clamp(40px, 7vw, 80px); background: radial-gradient(circle, #fff 0 18%, transparent 20%),
+  conic-gradient(from 0deg, transparent 0 40deg, #fff6a8 45deg, transparent 50deg 130deg, #fff6a8 135deg, transparent 140deg 220deg, #fff6a8 225deg, transparent 230deg 310deg, #fff6a8 315deg, transparent 320deg);
+  border-radius: 50%; animation: twinkle 1.8s ease-in-out infinite; pointer-events: none; }
+h1.logo .s1 { left: -2%; top: 8%; } h1.logo .s2 { right: -4%; top: 38%; animation-delay: -.6s; font-size: clamp(30px, 5vw, 60px); } h1.logo .s3 { left: 12%; bottom: -4%; animation-delay: -1.2s; font-size: clamp(26px, 4vw, 48px); }
+@keyframes logoIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes logoFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes twinkle { 0%,100% { transform: scale(.5) rotate(0deg); opacity: .4; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+@media (max-width: 640px) { #sayBubble { top: calc(max(10px, env(safe-area-inset-top)) + 74px); max-width: 82vw; } }
