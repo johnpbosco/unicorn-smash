@@ -241,7 +241,7 @@ function decor(area) {
 
 /* ================================================================ CSS */
 const CSS = `
-body.bt-on #sayBubble { top: calc(var(--bar) + 4px); bottom: auto; transform: translate(-50%, -220%); pointer-events: none; }
+body.bt-on #sayBubble { top: calc(var(--bar) + 4px); bottom: auto; width: max-content; max-width: min(92vw, 560px); transform: translate(-50%, -220%); pointer-events: none; }
 body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 #v-battle { padding: 0; overflow: hidden; }
 .bt-root { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
@@ -291,7 +291,8 @@ body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 .bt-foe .fb { width: var(--fs); height: var(--fs); animation: btFloat var(--bd, 2.6s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
 .bt-foe.walker .fb { animation-name: btHopIdle; }
 .bt-foe .sq { width: 100%; height: 100%; transform-origin: 50% 90%; }
-.bt-foe .foe-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 4px #5a3a8630); }
+.bt-foe .fb, .bt-foe .shadow, .bt-pony .pb { will-change: transform; }
+.bt-foe .foe-svg { width: 100%; height: 100%; overflow: visible; }
 .bt-foe .shadow { width: 60%; height: calc(var(--fs) * .08); border-radius: 50%; background: #5a3a8626; margin-top: calc(var(--fs) * -.06); animation: btShadow var(--bd, 2.6s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
 .bt-foe.walker .shadow { animation-name: btShadowHop; }
 .bt-foe.frozen .sq { filter: saturate(.5) brightness(1.08) hue-rotate(-10deg); }
@@ -359,7 +360,9 @@ body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 .bt-tm .hint { width: 76px; height: 76px; animation: btTap .9s ease-in-out infinite; }
 @keyframes btTap { 50% { transform: translateY(8px) scale(.92); } }
 .bt-over { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: calc(var(--bar) + 8px) 14px 14px; background: #5a3a8630; animation: fadeIn .3s both; }
-.bt-card { background: #fff; border-radius: 40px; box-shadow: 0 20px 60px #5a3a8650; width: min(560px, 100%); max-height: 100%; overflow: auto; padding: 22px 18px 24px; text-align: center; animation: popIn .5s var(--bounce) both; }
+.bt-card { background: #fff; border-radius: 40px; box-shadow: 0 20px 60px #5a3a8650; width: min(560px, 100%); max-height: 100%; overflow: hidden; padding: 18px 16px 20px; text-align: center; animation: popIn .5s var(--bounce) both; display: flex; flex-direction: column; }
+.bt-cbody { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+.bt-card .row { flex: none; }
 .bt-card h2 { margin: 2px 0 8px; font-size: clamp(36px, 8vw, 58px); color: var(--pink); text-shadow: 0 4px 0 #ffe0ef; }
 .bt-card .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .bt-card .friends { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
@@ -375,7 +378,8 @@ body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 .bt-card .up .tag { color: #ff5fa8; font-size: 20px; height: 24px; }
 @keyframes btLvl { 0% { transform: scale(.2) rotate(-90deg); } 60% { transform: scale(1.6) rotate(10deg); } 100% { transform: scale(1); } }
 .bt-card .newp { width: 180px; height: 180px; margin: 0 auto; }
-.bt-sleepy { width: min(460px, 86vw); margin: 0 auto; display: flex; justify-content: center; } .bt-sleepy > span { flex: 1; max-width: 160px; transform: rotate(-6deg); filter: saturate(.8); }
+.bt-sleepy { width: min(460px, 86vw); margin: 0 auto; display: flex; justify-content: center; } .bt-sleepy > span { flex: 1; max-width: 160px; transform: rotate(-6deg); filter: saturate(.8); } .bt-sleepy svg { width: 100%; height: auto; }
+.bt-sleepy > span { min-width: 0; }
 .bt-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 10px; }
 .bt-pick button { position: relative; aspect-ratio: 1; border-radius: 26px; background: #f7f1fc; box-shadow: 0 4px 0 #0001; display: grid; place-items: center; transition: transform .2s var(--bounce); }
 .bt-pick button svg.ph { width: 92%; height: 92%; }
@@ -392,6 +396,13 @@ body.bt-on #sayBubble.on { transform: translate(-50%, 0); }
 .bt-book button.no .foe-svg { filter: brightness(0) invert(.86) sepia(.3) hue-rotate(220deg); opacity: .7; }
 .bt-book button .cnt { position: absolute; right: 6px; top: 6px; min-width: 32px; height: 32px; border-radius: 16px; background: #ffd34d; color: #7a4a00; display: grid; place-items: center; font-size: 17px; padding: 0 6px; }
 .bt-book button .q { position: absolute; top: 30px; font-size: 40px; color: #a99cc4; }
+@media (max-width: 560px), (max-height: 560px) {
+  .bt-card h2 { font-size: 34px; margin: 0 0 4px; }
+  .bt-card .friends .foe-svg { width: 70px; height: 70px; }
+  .bt-card .up { width: 86px; font-size: 15px; } .bt-card .up .hd { width: 68px; height: 68px; } .bt-card .up .lv { width: 34px; height: 34px; } .bt-card .up .tag { font-size: 15px; height: 18px; }
+  .bt-card .newp { width: 120px; height: 120px; }
+  .bt-card .btn.big { min-height: 80px; padding: 8px 30px; }
+}
 @media (max-width: 560px) {
   .bt-moves { gap: 8px; min-height: 118px; }
   .bt-moves .who { display: none; }
@@ -411,7 +422,7 @@ let ROOT = null, SCREEN = null;
 US.addView({
   id: 'battle', label: 'Battle',
   html: () => '<div class="bt-root" id="btRoot"></div>',
-  say: () => US.stable.count() ? 'Sparkle battle! Tap a star to play!' : 'Make a pony first!',
+  say: () => US.stable.count() ? 'Sparkle battle! Pick a place to play!' : 'Make a pony first!',
   onShow: el => { injectCSS(); ROOT = $('#btRoot', el); showMap(); },
   onHide: () => { endBattle(); document.body.classList.remove('bt-on'); SCREEN = null; },
 });
@@ -573,7 +584,7 @@ function layout() {
   const fs = Math.max(84, Math.min(H * .52 - 40, (W * span * .96) / nf - 8, boss ? 380 : 290));
   b.el.style.setProperty('--ps', ps.toFixed(0) + 'px');
   b.el.style.setProperty('--fs', fs.toFixed(0) + 'px');
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
   const br = b.el.getBoundingClientRect();
   b.cv.width = Math.round(br.width * dpr); b.cv.height = Math.round(br.height * dpr); b.dpr = dpr; b.W = br.width; b.H = br.height;
   const px = Math.round(ps * dpr);
@@ -666,8 +677,10 @@ function loop(now) {
   RAF = requestAnimationFrame(loop);
   const b = B; if (!b) return;
   const ctx = b.ctx, dpr = b.dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, b.W, b.H);
+  // skip the full-canvas clear when nothing is (or was) on it: keeps idle frames cheap
+  const busy = FX.P.length || FX.beams.length || FX.waves.length || FX.rain.length || FX.flash || b.shield || b.dodge;
+  if (busy || b.fxDirty) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, b.W, b.H); }
+  b.fxDirty = !!busy;
   // pony sprites
   b.ponies.forEach(P => {
     if (!P.frames) return;
@@ -798,11 +811,14 @@ function drawWave(c, w, now) {
 function drawRain(c, r, now) {
   const t = (now - r.t0) / r.dur; if (t > 1) return false;
   const al = Math.min(1, t * 5, (1 - t) * 5);
-  c.save(); c.globalAlpha = al * .95; c.translate(r.x, r.y + Math.sin(now * .006) * 4);
+  c.save(); c.globalAlpha = al * .88; c.translate(r.x, r.y + Math.sin(now * .006) * 4);
   c.fillStyle = r.col || '#aeb4cc';
   const s = r.w / 4;
   c.beginPath(); [[-1.4, .2, .8], [-.5, -.3, 1.05], [.6, -.15, .95], [1.5, .25, .7], [0, .35, .9]].forEach(([x, y, k]) => { c.moveTo(x * s + k * s, y * s); c.arc(x * s, y * s, k * s, 0, TAU); }); c.fill();
   c.fillStyle = '#ffffff55'; c.beginPath(); c.arc(-.6 * s, -.6 * s, s * .35, 0, TAU); c.fill();
+  c.strokeStyle = '#5f6580'; c.lineWidth = Math.max(2.5, s * .07); c.lineCap = 'round'; c.beginPath();
+  c.moveTo(-s * .5, 0); c.lineTo(-s * .18, s * .06); c.moveTo(s * .5, 0); c.lineTo(s * .18, s * .06);
+  c.moveTo(-s * .16, s * .38); c.quadraticCurveTo(0, s * .26, s * .16, s * .38); c.stroke();
   c.restore();
   if (t < .85) for (let k = 0; k < 2; k++) part({ x: r.x + rnd(-r.w * .45, r.w * .45), y: r.y + s * .6, vy: rnd(5, 7), vx: -.3, drag: 1, s: rnd(5, 8), shape: 'drop', c: r.drop || '#8fb8e8', max: Math.max(10, (r.floor - r.y) / 6), rot: 0, vr: 0 });
   return true;
@@ -885,7 +901,7 @@ async function runBattle(b) {
       if (!alive(b)) throw ABORT;
       if (!liveFoes().length) break;
     }
-    if (!liveFoes().length) { await sleep(900); return win(b); }
+    if (!liveFoes().length) { await sleep(500); return win(b); }
     for (const f of b.foes) {
       if (f.happy) continue;
       await foeTurn(f);
@@ -1112,7 +1128,7 @@ async function foeTurn(f) {
     await sleep(450);
     const r0 = rel(awake[0].canvas, .15, .1), r1 = rel(awake[awake.length - 1].canvas, .9, .1);
     const fl = rel(awake[0].canvas, .5, .85);
-    FX.rain.push({ x: (r0.x + r1.x) / 2, y: Math.max(20, r0.y - 30), w: Math.max(160, r1.x - r0.x), t0: performance.now(), dur: 1300, floor: fl.y, col: f.F.boss ? '#a8a2c8' : '#b4bad0' });
+    FX.rain.push({ x: (r0.x + r1.x) / 2, y: Math.max(30, r0.y - 50), w: clamp(r1.x - r0.x, 140, 300), t0: performance.now(), dur: 1300, floor: fl.y, col: f.F.boss ? '#a8a2c8' : '#b4bad0' });
     await sleep(700);
     if (await blocked(awake)) return;
     dmg = Math.max(1, Math.round(dmg * .6));
@@ -1127,13 +1143,14 @@ async function foeTurn(f) {
     US.sfx('crack');
     const to = ponyPt(P, .45);
     const mouth = foePt(f, .62);
-    const glit = f.F.kind === 'frost' ? ['#ffffff', '#bfe8ff', '#9fdcff'] : f.F.kind === 'moth' ? ['#e8dcc8', '#d6ccbd', '#fff4d6', '#c9b6ff'] : ['#c9b6ff', '#b4bad0', '#e8e4ff', '#ffd6ec', '#d0d6e8'];
+    const glit = f.F.kind === 'frost' ? ['#ffffff', '#bfe8ff', '#9fdcff'] : f.F.kind === 'moth' ? ['#e8dcc8', '#d6ccbd', '#fff4d6', '#c9b6ff'] : ['#b48cff', '#8f9bd6', '#ff9fc8', '#9fb8e8', '#c9b6ff', '#ffffff'];
+    for (let i = 0; i < 7; i++) { const a = Math.atan2(to.y - mouth.y, to.x - mouth.x) + rnd(-.6, .6); part({ x: mouth.x + Math.cos(a) * 34, y: mouth.y + Math.sin(a) * 34, vx: Math.cos(a) * rnd(1.5, 3), vy: Math.sin(a) * rnd(1.5, 3), drag: .93, shape: 'puff', s: rnd(14, 24), grow: .4, c: '#e6e2f0', max: 40 }); }
     const frames = 34;
     for (let i = 0; i < 46; i++) {
       const tt = frames * rnd(.85, 1.1);
       const vx = (to.x - mouth.x) / tt + rnd(-1.4, 1.4), g = .12;
       const vy = (to.y - mouth.y - .5 * g * tt * tt) / tt + rnd(-1.4, 1.4);
-      part({ x: mouth.x, y: mouth.y, vx, vy, ay: g, drag: 1, shape: f.F.kind === 'frost' ? pick(['glitter', 'snowflake']) : 'glitter', s: rnd(6, 12), c: pick(glit), max: tt + 12, vr: rnd(-.3, .3) });
+      part({ x: mouth.x, y: mouth.y, vx, vy, ay: g, drag: 1, shape: f.F.kind === 'frost' ? pick(['glitter', 'snowflake']) : pick(['glitter', 'glitter', 'sparkle']), s: rnd(9, 16), c: pick(glit), max: tt + 12, vr: rnd(-.3, .3) });
     }
     await sleep(frames * 16.7);
     if (await blocked([P])) return;
@@ -1190,11 +1207,11 @@ async function win(b) {
   const lvlFrac = xp => { const l = levelOf(xp); if (l >= LV.length) return 1; return (xp - LV[l - 1]) / (LV[l] - LV[l - 1]); };
   const head = p => US.pony.svg(p, { view: 'head', size: 96, aura: false, shadow: false });
   const over = document.createElement('div'); over.className = 'bt-over';
-  over.innerHTML = `<div class="bt-card"><h2>Hooray!</h2>
+  over.innerHTML = `<div class="bt-card"><div class="bt-cbody"><h2>Hooray!</h2>
     <div class="friends">${b.friends.filter((id, i, a) => a.indexOf(id) === i).map(id => foeSVG(id, 1, 3)).join('')}</div>
     ${newFriends.length ? `<div style="font-size:22px;color:#a46bff;margin:2px 0 4px">${IC.book().replace('<svg', '<svg style="width:34px;height:34px;display:inline-block;vertical-align:middle"')} New friend!</div>` : ''}
     <div class="ups">${ups.map(u => `<div class="up${u.after > u.before ? ' lvup' : ''}"><div class="hd">${head(u.P.pony)}<span class="lv">${IC.star('#ffd34d', u.after)}</span></div><div class="xp"><i data-w="${(lvlFrac(u.xp) * 100).toFixed(0)}"></i></div><div class="tag">${u.after > u.before ? 'Level up!' : ''}</div></div>`).join('')}</div>
-    <div id="btPrize"></div>
+    <div id="btPrize"></div></div>
     <div class="row">
       <button class="btn big white" id="btMap" data-say="Map" aria-label="Map">${US.icon('home').replace('<svg', '<svg style="display:none"')}${mapIcon()}</button>
       ${nx && nx.id !== st.id ? `<button class="btn big" id="btNext" data-say="Next!" aria-label="Next">${nextIcon()}</button>` : `<button class="btn big" id="btAgain" data-say="Again!" aria-label="Again">${againIcon()}</button>`}
