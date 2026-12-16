@@ -1,2 +1,47 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unicorn Smash</title></head>
-<body style="background:#fbe7ff;font-family:system-ui;text-align:center;padding:60px"><h1>🦄 Unicorn Smash</h1><p>Coming soon!</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unicorn Smash</title>
+<meta name="description" content="Unicorn Smash: make and collect magical ponies, hatch eggs and play games. Made for a five-year-old on an iPad: pictures first, everything read aloud.">
+<meta name="theme-color" content="#ffd0e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Unicorn Smash">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bar"></div>
+<main id="views"></main>
+<div id="toasts"></div>
+<div id="sheet"></div>
+<canvas id="fx"></canvas>
+<div id="sayBubble" role="status" aria-live="polite"><span class="bars"><b></b><b></b><b></b></span><span class="txt"></span></div>
+<noscript><p style="padding:100px 20px;text-align:center;font:700 24px system-ui">Unicorn Smash needs JavaScript.</p></noscript>
+
+<!-- core: order matters -->
+<script src="core.js"></script>
+<script src="ponies.js"></script>
+<script src="home.js"></script>
+<script src="stable.js"></script>
+<script src="maker.js"></script>
+<script src="eggs.js"></script>
+<script src="welcome.js"></script>
+<!-- game modules: add each one here when it exists (and to SHELL in sw.js).
+     Each calls US.addView({id:'run'|'music'|'color'|'battle', ...}) and replaces the placeholder.
+<script src="run.js"></script>
+<script src="song.js"></script>
+<script src="color.js"></script>
+<script src="battle.js"></script>
+-->
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
