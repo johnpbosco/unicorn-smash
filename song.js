@@ -507,7 +507,7 @@ const CSS = `
 .ms-btop h2 { flex: 1; margin: 0; text-align: center; font-size: clamp(30px, 5vw, 48px); text-shadow: 0 3px 0 #fff; }
 .ms-btop .ms-dancer { width: clamp(76px, 12vh, 120px); height: clamp(76px, 12vh, 120px); flex: none; margin: -10px 0 -14px; }
 .ms-bmain { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.ms-gridwrap { display: flex; flex-direction: column; gap: 12px; align-items: center; background: #ffffffa0; border-radius: 30px; padding: 10px; box-shadow: var(--shadow); max-width: 100%; }
+.ms-gridwrap { display: flex; flex-direction: column; gap: 12px; align-items: center; background: #ffffffa0; border-radius: 30px; padding: clamp(6px, 1.4vw, 10px); box-shadow: var(--shadow); max-width: 100%; }
 .ms-gblock { position: relative; display: grid; gap: var(--gap); touch-action: none; }
 .ms-cell { position: relative; border-radius: calc(var(--cs) * .28); background: color-mix(in srgb, var(--c) 17%, #fff); display: grid; place-items: center; transition: background .15s; }
 .ms-cell.q { background: color-mix(in srgb, var(--c) 26%, #fff); }
@@ -567,11 +567,6 @@ const CSS = `
 .ms-pics button.on { background: #ffe0f0; box-shadow: 0 0 0 5px var(--pink); transform: scale(1.06); }
 .ms-save input { width: 100%; font: inherit; font-size: 26px; color: var(--ink); text-align: center; border: 3px solid #eadcff; border-radius: 24px; padding: 12px; margin-bottom: 16px; background: #fff; -webkit-user-select: text; user-select: text; }
 @media (max-width: 520px) { .ms-pics { grid-template-columns: repeat(4, 1fr); } .ms-mode { padding: 4px 14px 4px 6px; font-size: 20px; } .ms-mode svg { width: 40px; height: 40px; } .ms-bigtiles { gap: 12px; } }
-/* the speech bubble must never cover or block the note bars */
-body.ms-on #sayBubble { pointer-events: none; }
-body.ms-top #sayBubble { bottom: auto; top: calc(var(--bar) + 60px); transform: translate(-50%, -24px) scale(.7); opacity: 0; transition: transform .35s var(--bounce), opacity .2s; }
-body.ms-top #sayBubble.on { transform: translate(-50%, 0); opacity: 1; }
-body.ms-top:has(#sayBubble.on) .ms-cue { opacity: 0; }
 .ms-cue { transition: transform .4s var(--bounce), opacity .2s; }
 @media (prefers-reduced-motion: reduce) {
   .ms-floaty i, .ms-bigtile .art { animation-duration: 10s; }
@@ -674,7 +669,6 @@ function magicPony() {
 function go(screen, o) {
   stopRun(); seqStop(); clearLater();
   SCREEN = screen; ROOT.scrollTop = 0; const host = ROOT;
-  document.body.classList.toggle('ms-top', screen === 'play' || screen === 'build');
   if (screen === 'menu') renderMenu(host);
   else if (screen === 'songs') renderSongs(host);
   else if (screen === 'play') renderPlay(host, o.song);
@@ -1148,13 +1142,13 @@ function syncPills() {
 function gridLayout() {
   const d = draft(), steps = d.steps || 8, W = innerWidth, H = innerHeight;
   const wide = W >= 900 && W > H;
-  const availW = Math.min(1180, W) - 32 - 20 - (wide ? 350 : 0);
+  const availW = Math.min(1180, W) - 32 - (W < 600 ? 12 : 20) - (wide ? 350 : 0);
   const two = steps === 16 && !wide && availW < 16 * 46;
   const cols = two ? 8 : steps, rows = two ? 14 : 7;
   const gap = W < 520 ? 4 : 7;
   const availH = H - 76 - 12 - 80 - (wide ? 78 : 420) - (two ? 20 : 0);
   let cs = Math.floor((availW - gap * (cols - 1)) / cols);
-  if (!two) cs = Math.min(cs, Math.floor((availH - gap * (rows - 1) - 14) / rows));
+  if (!two && W >= 600) cs = Math.min(cs, Math.floor((availH - gap * (rows - 1) - 14) / rows));
   cs = Math.max(34, Math.min(cs, 104));
   return { steps, cols, two, gap, cs };
 }
@@ -1363,7 +1357,7 @@ US.addView({
   onShow(el, opts) {
     injectCSS(); st();
     try { US.music.stop(); } catch (e) {}
-    ROOT = $('#msRoot', el); document.body.classList.add('ms-on');
+    ROOT = $('#msRoot', el);
     eng();
     go((opts && opts.screen) || 'menu', opts || {});
     window.addEventListener('resize', onResize);
@@ -1371,7 +1365,6 @@ US.addView({
   onHide() {
     stopRun(); seqStop(); clearLater(); G = null;
     window.removeEventListener('resize', onResize);
-    document.body.classList.remove('ms-on', 'ms-top');
     try { if (US.state.settings.music > 0) US.music.start(); } catch (e) {}
   },
 });
