@@ -443,7 +443,7 @@ function paintFlag(c, up) {
 
 /* ============================================================ the view, layout and state */
 const PS = 168;           // pony sprite box, logical units
-const PH = { JV: 900, JV2: 820, G: 2400 };
+const PH = { JV: 740, JV2: 900, G: 2400 }; // a lower first jump so the double jump is the big one
 const HB = { l: -32, r: 36, t: -96, b: -4 }; // pony hitbox from the feet
 let EL = null, CV = null, CTX = null;
 const V = { cssW: 0, cssH: 0, dpr: 1, s: 1, k: 1, vw: 0, vh: 0, gy: 0, gb: 0, ceil: -300 };
@@ -530,19 +530,21 @@ function buildLevel(wi, li, canFly) {
   const obs = W.ob;
   let tut = wi === 0 && li === 0 ? 2 : 0;
   const C = {
-    gems: x => { const n = 5 + Math.floor(r() * 3), wave = r() < .5; for (let i = 0; i < n; i++) gem(x + i * 54, -56 - (wave ? Math.sin(i / (n - 1) * Math.PI) * 60 : 0)); return x + n * 54; },
-    hop: x => { const t = tut ? pickR(r, ['puddle', 'log']) : pickR(r, obs); const o = ob(t, x + 140); if (tut > 0) { o.tut = 1; tut--; } arc(o.x + o.w / 2, 5); return o.x + o.w + 60; },
+    gems: x => { const n = 5 + Math.floor(r() * 3), wave = r() < .5; for (let i = 0; i < n; i++) gem(x + i * 54, -56 - (wave ? Math.sin(i / (n - 1) * Math.PI) * 60 : 0)); if (!tut) { const t = pickR(r, obs.filter(q => q !== 'puff')) || 'log'; ob(t, x + n * 27 - OB[t][0] / 2); } return x + n * 54; },
+    hop: x => { const t = tut ? pickR(r, ['puddle', 'log']) : pickR(r, obs); const o = ob(t, x + 140); if (tut > 0) { o.tut = 1; tut--; } arc(o.x + o.w / 2, 5);
+      if (!tut && !(wi === 0 && li === 0) && r() < .45 + d * .35) { const t2 = pickR(r, obs), o2 = ob(t2, o.x + o.w + speed * T * 1.25 + 40); arc(o2.x + o2.w / 2, 4); return o2.x + o2.w + 60; }
+      return o.x + o.w + 60; },
     hop2: x => { const g = speed * T * 1.3 + 60; const a = ob(pickR(r, obs), x + 120), b = ob(pickR(r, obs), a.x + a.w + g); arc(a.x + a.w / 2, 4); arc(b.x + b.w / 2, 4); return b.x + b.w + 60; },
     sky: x => { for (let i = 0; i < 4; i++) gem(x + 60 + i * 58, -110 - i * 42); star(x + 330, -300); for (let i = 0; i < 3; i++) gem(x + 400 + i * 58, -250 + i * 58); return x + 560; },
-    special: x => { for (let i = 0; i < 4; i++) sp(x + 40 + i * 72, -70 - Math.sin(i / 3 * Math.PI) * 70); return x + 330; },
-    gap: x => { const w = Math.round(lerp(105, 185, Math.min(1, d * 1.15)) + r() * 25); gaps.push([x + 120, x + 120 + w]); arc(x + 120 + w / 2, 5); return x + 120 + w + 80; },
+    special: x => { for (let i = 0; i < 4; i++) sp(x + 40 + i * 72, -70 - Math.sin(i / 3 * Math.PI) * 70); if (!tut && r() < .7) { const t = pickR(r, obs.filter(q => q !== 'puff')) || 'log'; ob(t, x + 148 - OB[t][0] / 2); } return x + 330; },
+    gap: x => { const w = Math.round(lerp(100, 165, Math.min(1, d * 1.15)) + r() * 20); gaps.push([x + 120, x + 120 + w]); arc(x + 120 + w / 2, 5); return x + 120 + w + 80; },
     plat: x => { let xx = x + 90; [-120, -200, -130].forEach(h => { plats.push({ x: xx, w: 200, y: h }); for (let j = 0; j < 3; j++) gem(xx + 40 + j * 60, h - 58); xx += 290; }); if (r() < .6) { const t = pickR(r, obs); if (t !== 'puff') ob(t, x + 420); } return xx + 40; },
     bounce: x => { const o = ob('bouncy', x + 100), v = 1250, Tb = 2 * v / PH.G; for (let i = 1; i < 8; i++) { const t = i / 8 * Tb, h = v * t - PH.G * t * t / 2; (i === 4 ? star : gem)(o.x + o.w / 2 + speed * t, -(h + 60)); } return o.x + speed * Tb + 140; },
     roll: x => { const o = ob('snowball', x + 600); o.vx = -105; for (let i = 0; i < 3; i++) gem(x + 120 + i * 54, -150); return x + 380; },
     skyrun: x => { let xx = x; if (!canFly) { ents.push({ k: 'feather', x: x + 30, y: -86 }); xx += 140; } const n = 12; for (let i = 0; i < n; i++) gem(xx + 150 + i * 62, -210 - Math.sin(i / (n - 1) * Math.PI) * 90); star(xx + 150 + n * 62 + 30, -250); return xx + 150 + n * 62 + 140; },
   };
-  const wts = [['gems', 2], ['hop', 4], ['special', 1.3], ['sky', 1.1]];
-  if (d > .08) wts.push(['hop2', .8 + d * 2.2]);
+  const wts = [['gems', 2], ['hop', 7], ['special', .8], ['sky', .7]];
+  if (!(wi === 0 && li === 0)) wts.push(['hop2', 1.6 + d * 2.6]);
   if (W.gaps) wts.push(['gap', 1.1 + d * 1.6]);
   if (W.plats) wts.push(['plat', 1.1]);
   if (W.bounce) wts.push(['bounce', 1.6]);
@@ -556,7 +558,7 @@ function buildLevel(wi, li, canFly) {
     let c = tut > 0 && x > 900 ? 'hop' : W.fly && ci % 6 === 2 ? 'skyrun' : W.gaps && ci % 7 === 4 ? 'gap' : W.roll && ci % 6 === 5 ? 'roll' : pickC();
     if (!tut && (c === last && (c === last2 || r() < .6))) continue;
     x = C[c](x); last2 = last; last = c;
-    x += lerp(470, 250, d) + r() * 170;
+    x += lerp(230, 130, d) + r() * 90;
   }
   const solid = xx => !gaps.some(g => xx > g[0] - 40 && xx < g[1] + 40);
   const cps = [L / 3, 2 * L / 3].map(v => { v = Math.round(v); while (!solid(v)) v += 40; return v; });
@@ -726,7 +728,9 @@ function step(dt) {
   if (flying) p.flyT = .35; else if (p.flyT > 0) p.flyT -= dt;
 
   // speed
-  let target = G.speed * (sprint ? 1.42 : 1) * (flying ? 1.15 : 1) * (P.on && G.ab.type === 'speed' ? 1.75 : 1);
+  // the pace builds through the level: a touch slower at the start, about 1.5x by the gate
+  const ramp = .92 + .58 * clamp(p.x / G.L, 0, 1);
+  let target = G.speed * ramp * (sprint ? 1.42 : 1) * (flying ? 1.15 : 1) * (P.on && G.ab.type === 'speed' ? 1.75 : 1);
   if (p.bonk > 0) { target *= .35; p.bonk -= dt; }
   if (p.rescue) target = 0;
   p.vx += (target - p.vx) * Math.min(1, sdt * (p.vx < target ? 3 : 6));
