@@ -460,7 +460,8 @@ function layout() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const portrait = r.height > r.width * 1.1, narrow = r.width < 560;
   const s = Math.max(.42, Math.min(r.height / 540, r.width / (narrow ? 540 : portrait ? 620 : 740)));
-  const changed = Math.abs(r.width - V.cssW) > .5 || Math.abs(r.height - V.cssH) > .5 || dpr !== V.dpr;
+  // a fresh canvas (the view is rebuilt when she comes back to Run) starts at 300x150, so check the canvas too
+  const changed = Math.abs(r.width - V.cssW) > .5 || Math.abs(r.height - V.cssH) > .5 || dpr !== V.dpr || CV.width !== Math.round(r.width * dpr) || CV.height !== Math.round(r.height * dpr);
   Object.assign(V, { cssW: r.width, cssH: r.height, dpr, s, k: s * dpr, vw: r.width / s, vh: r.height / s });
   V.gb = Math.max(96, V.vh * (V.vh > V.vw * 1.1 ? .3 : .2)); V.gy = V.vh - V.gb;
   V.ceil = -Math.min(430, V.gy - 150);
