@@ -21,38 +21,88 @@ const PAL = [ // [main, light, dark]
   ['#3fd28a', '#a4f0c9', '#1d9e62'],
   ['#4aa8ff', '#aad6ff', '#2a7cd6'],
   ['#a46bff', '#d6bcff', '#7743d6'],
+  ['#2fc9bd', '#a6efe8', '#14958b'], // teal and magenta: only songs with 7 or 8 notes use them
+  ['#f45fd0', '#ffc0ee', '#c42f9f'],
 ];
-const PAL_ICON = ['heart', 'flower', 'star', 'butterfly', 'moon', 'gem'];
+const PAL_ICON = ['heart', 'flower', 'star', 'butterfly', 'moon', 'gem', 'sparkle', 'cloud'];
 
-/* songs: [midi, beats]. bar = beats per bar, beat = dance beat, split = where she takes over */
+/* songs: [midi, beats]. bar = beats per bar, beat = dance beat, split = where she takes over.
+   New songs are written as tunes: 'E4/.5 G4 | C5/2' = note + octave, /beats (default 1), | marks a bar
+   (checked: every bar must add up). groove = the drum beat that fits it; gOn = beat on by default.
+   pop = an original Unicorn Smash song (no borrowed melodies), shown with a sparkle. */
+const NN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function tune(str) {
+  const notes = [], bars = []; let sum = 0;
+  str.trim().split(/\s+/).forEach(tok => {
+    if (tok === '|') { bars.push(sum); sum = 0; return; }
+    const m = /^([A-G])(#?)(\d)(?:\/([\d.]+))?$/.exec(tok);
+    if (!m) { console.error('song.js: bad note', tok); return; }
+    const len = m[4] ? +m[4] : 1;
+    notes.push([12 * (+m[3] + 1) + NN[m[1]] + (m[2] ? 1 : 0), len]); sum += len;
+  });
+  bars.push(sum); notes.bars = bars;
+  return notes;
+}
 const SONGS = [
-  { id: 'hcb', name: 'Hot Cross Buns', em: '🧁', bpm: 100, bar: 4, split: 6,
+  { id: 'hcb', name: 'Hot Cross Buns', em: '🧁', bpm: 100, bar: 4, split: 6, groove: 'pop',
     notes: [[64, 1], [62, 1], [60, 2], [64, 1], [62, 1], [60, 2], [60, .5], [60, .5], [60, .5], [60, .5], [62, .5], [62, .5], [62, .5], [62, .5], [64, 1], [62, 1], [60, 2]] },
-  { id: 'mary', name: 'Mary Had a Little Lamb', em: '🐑', bpm: 112, bar: 4, split: 13,
+  { id: 'bubble', name: 'Bubblegum Beat', em: '🍬', pop: true, gOn: true, groove: 'hiphop', bpm: 112, bar: 4, split: 8,
+    notes: tune('E4 E4/.5 D4 C4/1.5 | D4/.5 D4/.5 E4 C4/2 | E4 E4/.5 G4 A4/1.5 | G4/.5 E4/.5 D4 C4/2') },
+  { id: 'twinkle', name: 'Twinkle Twinkle', em: '⭐', bpm: 100, bar: 4, split: 7, groove: 'lullaby',
+    notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]] },
+  { id: 'moon', name: 'Moonlight Lullaby', em: '🌙', pop: true, gOn: true, groove: 'lullaby', bpm: 84, bar: 3, split: 7,
+    notes: tune('E4/2 G4 | C5/2 A4 | G4/2 E4 | D4/3 | E4/2 G4 | A4/2 G4 | E4 D4 E4 | C4/3') },
+  { id: 'mary', name: 'Mary Had a Little Lamb', em: '🐑', bpm: 112, bar: 4, split: 13, groove: 'pop',
     notes: [[64, 1], [62, 1], [60, 1], [62, 1], [64, 1], [64, 1], [64, 2], [62, 1], [62, 1], [62, 2], [64, 1], [67, 1], [67, 2],
       [64, 1], [62, 1], [60, 1], [62, 1], [64, 1], [64, 1], [64, 1], [64, 1], [62, 1], [62, 1], [64, 1], [62, 1], [60, 4]] },
-  { id: 'twinkle', name: 'Twinkle Twinkle', em: '⭐', bpm: 100, bar: 4, split: 7,
-    notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]] },
-  { id: 'row', name: 'Row Your Boat', em: '⛵', bpm: 104, bar: 3, beat: 1.5, split: 10,
+  { id: 'glitter', name: 'Glitter Groove', em: '💎', pop: true, gOn: true, groove: 'hiphop', bpm: 104, bar: 4, split: 9,
+    notes: tune('C4/1.5 A3/.5 C4 D4 | E4/.5 D4/.5 C4/.5 A3/.5 G3/2 | C4/1.5 A3/.5 C4 D4 | E4/.5 D4/.5 E4/.5 D4/.5 C4/2') },
+  { id: 'wheels', name: 'Wheels on the Bus', em: '🚌', gOn: true, groove: 'pop', bpm: 116, bar: 4, pickup: 1, split: 16,
+    notes: tune('G3 | C4 C4/.5 C4/.5 C4 E4 | G4 E4 C4/2 | D4 B3 G3/2 | G4 E4 C4 G3 | C4 C4/.5 C4/.5 C4 E4 | G4 E4 C4/2 | D4/2 G3 G3 | C4/4') },
+  { id: 'rainbow', name: 'Rainbow Dance', em: '🌈', pop: true, gOn: true, groove: 'dance', bpm: 112, bar: 4, split: 11,
+    notes: tune('C4/.5 E4/.5 G4/.5 C5 A4/.5 G4 | A4/.5 G4/.5 E4/.5 C4/.5 D4/2 | C4/.5 E4/.5 G4/.5 C5 A4/.5 G4 | A4/.5 G4/.5 E4/.5 D4/.5 C4/2') },
+  { id: 'row', name: 'Row Your Boat', em: '⛵', bpm: 104, bar: 3, beat: 1.5, split: 10, groove: 'lullaby',
     notes: [[60, 1.5], [60, 1.5], [60, 1], [62, .5], [64, 1.5], [64, 1], [62, .5], [64, 1], [65, .5], [67, 3],
       [72, .5], [72, .5], [72, .5], [67, .5], [67, .5], [67, .5], [64, .5], [64, .5], [64, .5], [60, .5], [60, .5], [60, .5], [67, 1], [65, .5], [64, 1], [62, .5], [60, 3]] },
-  { id: 'london', name: 'London Bridge', em: '🌉', bpm: 108, bar: 4, split: 13,
+  { id: 'unipop', name: 'Unicorn Pop', em: '🦄', pop: true, gOn: true, groove: 'pop', bpm: 118, bar: 4, split: 11,
+    notes: tune('G4/.5 G4/.5 G4/.5 C5/1.5 A4/.5 G4/.5 | E4/.5 E4/.5 E4/.5 G4/1.5 D4 | G4/.5 G4/.5 G4/.5 C5/1.5 A4/.5 G4/.5 | E4/.5 D4/.5 E4 C4/2') },
+  { id: 'bday', name: 'Happy Birthday', em: '🎂', gOn: true, groove: 'pop', bpm: 100, bar: 3, pickup: 1, split: 12,
+    notes: tune('G3/.5 G3/.5 | A3 G3 C4 | B3/2 G3/.5 G3/.5 | A3 G3 D4 | C4/2 G3/.5 G3/.5 | G4 E4 C4 | B3 A3 F4/.5 F4/.5 | E4 C4 D4 | C4/3') },
+  { id: 'cupcake', name: 'Cupcake Bounce', em: '🍰', pop: true, gOn: true, groove: 'pop', bpm: 116, bar: 4, split: 10,
+    notes: tune('C4/.5 G4/.5 C4/.5 G4/.5 A4 G4 | G4/.5 E4/.5 D4 C4/2 | C4/.5 G4/.5 C4/.5 G4/.5 A4 C5 | A4/.5 G4/.5 E4/.5 D4/.5 C4/2') },
+  { id: 'london', name: 'London Bridge', em: '🌉', bpm: 108, bar: 4, split: 13, groove: 'march',
     notes: [[67, 1.5], [69, .5], [67, 1], [65, 1], [64, 1], [65, 1], [67, 2], [62, 1], [64, 1], [65, 2], [64, 1], [65, 1], [67, 2],
       [67, 1.5], [69, .5], [67, 1], [65, 1], [64, 1], [65, 1], [67, 2], [62, 2], [67, 2], [64, 1], [60, 3]] },
-  { id: 'oldmac', name: 'Old MacDonald', em: '🐮', bpm: 112, bar: 4, split: 12,
+  { id: 'pony', name: 'Dance Like a Pony', em: '🐴', pop: true, gOn: true, groove: 'dance', bpm: 104, bar: 3, beat: 1.5, split: 12,
+    notes: tune('C4 C4/.5 E4 E4/.5 | G4 G4/.5 E4/1.5 | A4 A4/.5 G4 E4/.5 | D4/3 | C4 C4/.5 E4 E4/.5 | G4 A4/.5 G4 E4/.5 | D4 E4/.5 D4/1.5 | C4/3') },
+  { id: 'oldmac', name: 'Old MacDonald', em: '🐮', bpm: 112, bar: 4, split: 12, groove: 'pop',
     notes: [[60, 1], [60, 1], [60, 1], [55, 1], [57, 1], [57, 1], [55, 2], [64, 1], [64, 1], [62, 1], [62, 1], [60, 3],
       [55, 1], [60, 1], [60, 1], [60, 1], [55, 1], [57, 1], [57, 1], [55, 2], [64, 1], [64, 1], [62, 1], [62, 1], [60, 4]] },
-  { id: 'itsy', name: 'Itsy Bitsy Spider', em: '🕷️', bpm: 104, bar: 3, beat: 1.5, pickup: .5, split: 13,
+  { id: 'butterfly', name: 'Butterfly Bop', em: '🦋', pop: true, gOn: true, groove: 'pop', bpm: 112, bar: 4, split: 10,
+    notes: tune('G4/.5 A4/.5 G4/.5 E4/1.5 C4 | D4/.5 E4/.5 D4/.5 C4/.5 A3/2 | G4/.5 A4/.5 G4/.5 E4/1.5 C4 | A3/.5 C4/.5 D4 C4/2') },
+  { id: 'weasel', name: 'Pop Goes the Weasel', em: '🐒', gOn: true, groove: 'pop', bpm: 104, bar: 3, beat: 1.5, split: 14,
+    notes: tune('C4 C4/.5 D4 D4/.5 | E4/.5 G4/.5 E4/.5 C4/1.5 | C4 C4/.5 D4 D4/.5 | E4/1.5 C4/1.5 | C4 C4/.5 D4 D4/.5 | E4/.5 G4/.5 E4/.5 C4/1.5 | A4/1.5 D4 F4/.5 | E4/1.5 C4/1.5') },
+  { id: 'sparkle', name: 'Sparkle Party', em: '🥳', pop: true, gOn: true, groove: 'dance', bpm: 116, bar: 4, split: 25,
+    notes: tune('E4/.5 G4/.5 G4 E4/.5 G4/1.5 | A4/.5 G4/.5 E4/.5 D4/.5 C4/2 | E4/.5 G4/.5 G4 E4/.5 G4/1.5 | A4/.5 C5/.5 A4/.5 G4/.5 G4/2 | A4 A4/.5 G4/.5 E4 C4 | D4/.5 E4/.5 D4/.5 C4/.5 D4/2 | E4/.5 G4/.5 G4 E4/.5 G4/1.5 | A4/.5 G4/.5 E4/.5 D4/.5 C4/2') },
+  { id: 'itsy', name: 'Itsy Bitsy Spider', em: '🕷️', bpm: 104, bar: 3, beat: 1.5, pickup: .5, split: 13, groove: 'lullaby',
     notes: [[55, .5], [60, 1], [60, .5], [60, 1], [62, .5], [64, 1.5], [64, 1], [64, .5], [62, 1], [60, .5], [62, 1], [64, .5], [60, 3],
       [64, 1.5], [64, 1], [65, .5], [67, 1.5], [67, 1.5], [65, 1], [64, .5], [65, 1], [67, .5], [64, 3]] },
-  { id: 'ode', name: 'Ode to Joy', em: '🎉', bpm: 116, bar: 4, split: 15,
+  { id: 'icecream', name: 'Ice Cream Wiggle', em: '🍦', pop: true, gOn: true, groove: 'pop', bpm: 112, bar: 4, split: 11,
+    notes: tune('E4/.5 F4/.5 E4/.5 D4/.5 C4 G3 | A3/.5 C4/.5 D4/.5 E4/.5 D4/2 | E4/.5 F4/.5 E4/.5 D4/.5 C4 G3 | G3/.5 A3/.5 D4 C4/2') },
+  { id: 'yankee', name: 'Yankee Doodle', em: '🎩', gOn: true, groove: 'march', bpm: 132, bar: 4, split: 14,
+    notes: tune('C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4/2 B3/2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4/2 C4/2') },
+  { id: 'parade', name: 'Pony Parade', em: '🎠', pop: true, gOn: true, groove: 'march', bpm: 112, bar: 4, split: 14,
+    notes: tune('G4/1.5 G4/.5 C5 G4 | A4/1.5 A4/.5 G4/2 | E4/1.5 E4/.5 G4 E4 | E4/1.5 D4/.5 D4/2 | G4/1.5 G4/.5 C5 G4 | A4/1.5 A4/.5 G4/2 | E4 G4 D4 E4 | C4/4') },
+  { id: 'ode', name: 'Ode to Joy', em: '🎉', bpm: 116, bar: 4, split: 15, groove: 'rock',
     notes: [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, .5], [62, 2],
       [64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [62, 1.5], [60, .5], [60, 2]] },
-  { id: 'jingle', name: 'Jingle Bells', em: '🔔', bpm: 120, bar: 4, split: 11,
+  { id: 'star', name: 'Shooting Star', em: '🌠', pop: true, gOn: true, groove: 'rock', bpm: 100, bar: 4, split: 10,
+    notes: tune('C5/.5 A4/.5 G4/.5 E4/.5 D4 C4 | D4/.5 E4/.5 G4 A4/2 | E4/.5 G4/.5 A4 C5/.5 A4/.5 G4 | C5/.5 A4/.5 G4/.5 E4/.5 D4 E4 | D4/.5 C4/.5 D4 C4/2') },
+  { id: 'jingle', name: 'Jingle Bells', em: '🔔', bpm: 120, bar: 4, split: 11, groove: 'pop',
     notes: [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, .5], [64, 4],
       [65, 1], [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 1], [64, .5], [64, .5], [67, 1], [67, 1], [65, 1], [62, 1], [60, 4]] },
 ];
-const START_SONGS = 3;
+const START_SONGS = 4, OPEN_PER_SONG = 2; // finishing a new song opens two more
 const INSTS = [
   { id: 'piano', name: 'Piano', need: 0 },
   { id: 'musicbox', name: 'Music Box', need: 0 },
@@ -71,13 +121,54 @@ const MODES = [
 const ROWS = [72, 69, 67, 64, 62, 60];       // C major pentatonic, high to low
 const ROW_PAL = [5, 4, 3, 2, 1, 0];
 const DRUMS = ['', 'boom', 'clap', 'sparkle'];
-const TEMPO = { turtle: 84, bunny: 126 };
+const TEMPO = { turtle: 84, pony: 104, bunny: 126 };
+const TEMPO_UI = [['turtle', '🐢', 'Slow turtle!', 'Slow'], ['pony', '🦄', 'Pony speed!', 'Medium'], ['bunny', '🐰', 'Fast bunny!', 'Fast']];
+/* ---- the drum beat: kick k, snare s, clap c, closed hat h, open hat o, shaker t, rim r.
+   One bar of sixteenths per meter: b4 = 4/4, b3 = waltz, b6 = 6/8 (bar of 3 with a 1.5 beat).
+   X loud, x normal, o soft, . rest. */
+const BEATS = [
+  { id: 'off', em: '🤫', name: 'No Beat', say: 'No beat. Shh!' },
+  { id: 'pop', em: '🎤', name: 'Pop', say: 'Pop beat!',
+    b4: { k: 'X.......X.x.....', s: '....X.......X...', c: '....o.......o...', h: 'x.o.x.o.x.o.x.o.' },
+    b3: { k: 'X...........', s: '....x...x...', h: 'x.o.x.o.x.o.' },
+    b6: { k: 'X.....o.....', s: '......X.....', h: 'x.o.o.x.o.o.' } },
+  { id: 'dance', em: '💃', name: 'Dance', say: 'Dance beat!',
+    b4: { k: 'X...X...X...X...', c: '....X.......X...', o: '..x...x...x...x.', t: 'o.o.o.o.o.o.o.o.' },
+    b3: { k: 'X...X...X...', c: '....x...x...', o: '..x...x...x.' },
+    b6: { k: 'X.....X.....', c: '......X.....', o: '..x.x...x.x.' } },
+  { id: 'hiphop', em: '😎', name: 'Hip Hop', say: 'Hip hop beat!',
+    b4: { k: 'X......x..X.....', s: '....X.......X...', h: 'x.x.x.x.x.x.x.xo' },
+    b3: { k: 'X......x....', s: '....X.......', h: 'x.x.x.x.x.x.' },
+    b6: { k: 'X....x......', s: '......X.....', h: 'x.x.x.x.x.x.' } },
+  { id: 'rock', em: '🎸', name: 'Rock', say: 'Rock beat!',
+    b4: { k: 'X.....x.X.......', s: '....X.......X...', h: 'x.x.x.x.x.x.x.o.' },
+    b3: { k: 'X.......x...', s: '....X...X...', h: 'x.x.x.x.x.x.' },
+    b6: { k: 'X...x.......', s: '......X.....', h: 'x.x.x.x.x.x.' } },
+  { id: 'lullaby', em: '🌙', name: 'Sleepy', say: 'Sleepy beat!',
+    b4: { k: 'o.......o.......', r: '....o.......o...', t: '..o...o...o...o.' },
+    b3: { k: 'o...........', r: '....o...o...', t: '..o...o...o.' },
+    b6: { k: 'o...........', r: '......o.....', t: '..o.o...o.o.' } },
+  { id: 'march', em: '🥁', name: 'March', say: 'Marching beat!',
+    b4: { k: 'X...x...X...x...', s: '....X.x.....X.xx' },
+    b3: { k: 'X...x...x...', s: '....x.x.x.xx' },
+    b6: { k: 'X.....X.....', s: '..x.x...x.xx' } },
+];
+const beatById = id => BEATS.find(b => b.id === id) || BEATS[0];
+const VEL = { X: 1, x: .75, o: .45 };
+BEATS.forEach(b => ['b4', 'b3', 'b6'].forEach(mt => {
+  if (!b[mt]) return;
+  const out = {}; for (const v in b[mt]) out[v] = [...b[mt][v]].map(ch => VEL[ch] || 0); b[mt] = out;
+}));
 const PICS = [['🦄', 'Unicorn'], ['🌈', 'Rainbow'], ['⭐', 'Star'], ['🌸', 'Flower'], ['🦋', 'Butterfly'], ['🍭', 'Candy'],
   ['🎀', 'Bow'], ['🐱', 'Kitty'], ['🐶', 'Puppy'], ['🌙', 'Moon'], ['🍓', 'Berry'], ['🎂', 'Cake']];
 
 /* precompute note starts and auto-harmony (C, F or G per bar) */
 SONGS.forEach(s => {
   s.beat = s.beat || 1; s.pickup = s.pickup || 0;
+  s.meter = s.bar === 4 ? 'b4' : s.beat === 1.5 ? 'b6' : 'b3';
+  // a tune's bars must each add up (the first may be a pickup); tests read barErr
+  const bs = s.notes.bars; s.barErr = bs ? bs.map((v, i) => (Math.abs(v - (i === 0 && s.pickup ? s.pickup : s.bar)) > 1e-6 ? i : -1)).filter(i => i >= 0) : [];
+  if (s.barErr.length) console.error('song.js: bars do not add up in', s.id, s.barErr);
   let b = 0; s.starts = s.notes.map(n => { const st = b; b += n[1]; return st; }); s.len = b;
   s.keys = [...new Set(s.notes.map(n => n[0]))].sort((a, c) => a - c);
   const shift = s.pickup ? s.bar - s.pickup : 0;
@@ -104,19 +195,27 @@ function st() {
   if (!INSTS.some(i => i.id === m.inst)) m.inst = 'piano';
   if (!MODES.some(x => x.id === m.mode)) m.mode = 'glow';
   if (!TEMPO[m.tempo]) m.tempo = 'turtle';
+  if (!m.beatOn || typeof m.beatOn !== 'object') m.beatOn = {};
   if (!m.draft || !Array.isArray(m.draft.g) || m.draft.g.length !== 7) m.draft = { g: blankGrid(), steps: 8 };
+  // a draft from before the beat picker gets Pop (or none if the grown-up turned the music off)
+  if (!BEATS.some(b => b.id === m.draft.beat)) m.draft.beat = musicOn() ? 'pop' : 'off';
   return m;
 }
 const blankGrid = () => Array.from({ length: 7 }, () => new Array(16).fill(0));
 const doneCount = () => Object.keys(st().done).length;
-const songsOpen = () => Math.min(SONGS.length, START_SONGS + doneCount());
-const songOpen = s => SONGS.indexOf(s) < songsOpen();
+const songsOpen = () => Math.min(SONGS.length, START_SONGS + doneCount() * OPEN_PER_SONG);
+// a song she has finished never locks again, even if the list order changes
+const songOpen = s => SONGS.indexOf(s) < songsOpen() || !!st().done[s.id];
+const musicOn = () => !(US.state.settings.music <= 0);
+/* the finish-the-song beat: her choice per song, else on for the new beat songs */
+const beatOnFor = s => { const m = st(); return s.id in m.beatOn ? !!m.beatOn[s.id] : !!s.gOn && musicOn(); };
 const instOpen = i => doneCount() >= i.need;
 const instById = id => INSTS.find(i => i.id === id) || INSTS[0];
 const activePony = () => US.stable.active() || US.pony.DEFAULT;
 
 /* ============================================================ audio engine */
-const A = { ac: null, bus: null, cache: {}, waves: {} };
+const A = { ac: null, bus: null, beat: null, cache: {}, waves: {}, stats: {} };
+const BEAT_LVL = .3;
 const soundOn = () => US.state.settings.sound !== false;
 function eng() {
   if (A.ac) { if (A.ac.state === 'suspended') A.ac.resume(); return A.ac; }
@@ -130,6 +229,9 @@ function eng() {
   const wet = ac.createGain(); wet.gain.value = .26;
   pre.connect(rev); rev.connect(wet); wet.connect(master);
   A.bus = ac.createGain(); A.bus.gain.value = .85; A.bus.connect(master); A.bus.connect(pre);
+  // the beat: mostly dry (a drum in a big hall turns to mush), a touch of room, under the melody
+  A.beat = ac.createGain(); A.beat.gain.value = BEAT_LVL; A.beat.connect(master);
+  const bsend = ac.createGain(); bsend.gain.value = .1; A.beat.connect(bsend); bsend.connect(pre);
   return ac;
 }
 /* a soft hall: stereo noise, exponential decay, getting darker as it fades */
@@ -293,6 +395,64 @@ function drum(kind, t, v, out) {
   if (!soundOn() || !eng() || !DRUM[kind]) return;
   try { DRUM[kind](t, v, out || A.bus); } catch (e) { console.warn(e); }
 }
+/* the beat kit: synthesized, no samples. v = velocity 0-1 */
+const KIT = {
+  k(t, v, out) { // kick: a sine thump falling from 150 to 48 Hz, plus a soft click
+    const ac = A.ac, g = ac.createGain(), o = ac.createOscillator();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .11);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .8, t + .004); g.gain.setTargetAtTime(.0001, t + .03, .09);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .55);
+    noiseHit(t, out, 'lowpass', 2400, .5, v * .05, .004);
+  },
+  s(t, v, out) { // snare: a short tone body and a burst of bright noise
+    const ac = A.ac, g = ac.createGain(), o = ac.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(160, t + .08);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .22, t + .002); g.gain.setTargetAtTime(0, t + .004, .035);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .3);
+    noiseHit(t, out, 'highpass', 1500, .7, v * .26, .045, .3);
+  },
+  c(t, v, out) { // clap: three quick slaps and a tail
+    [0, .01, .02].forEach(d => noiseHit(t + d, out, 'bandpass', 1300, 1.2, v * .26, .006, .03));
+    noiseHit(t + .028, out, 'bandpass', 1150, .9, v * .18, .05);
+  },
+  h(t, v, out) { noiseHit(t, out, 'highpass', 7500, .8, v * .09, .014, .12); },  // closed hat
+  o(t, v, out) { noiseHit(t, out, 'highpass', 6500, .8, v * .08, .09, .5); },    // open hat
+  t(t, v, out) { // shaker: a soft swish with a little attack
+    const ac = A.ac, s = ac.createBufferSource(); s.buffer = noiseBuf();
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 6200; f.Q.value = 1.1;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .07, t + .012); g.gain.setTargetAtTime(0, t + .014, .025);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + .25);
+  },
+  r(t, v, out) { // rim / finger snap: a wooden tick
+    const ac = A.ac, g = ac.createGain(), o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = 1750;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .12, t + .001); g.gain.setTargetAtTime(0, t + .002, .012);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .15);
+    noiseHit(t, out, 'bandpass', 2600, 1.4, v * .1, .01);
+  },
+};
+/* every drum of a style at one sixteenth of the bar; returns true if the kick plays (for the pulse) */
+function grooveHit(style, meter, idx, t, out, gain) {
+  const b = beatById(style), pat = b[meter] || b.b4; if (!pat || !soundOn() || !A.ac || !out) return false;
+  let kick = false;
+  for (const v in pat) {
+    const vel = pat[v][idx % pat[v].length]; if (!vel) continue;
+    try { KIT[v](t, vel * (gain || 1), out); } catch (e) { console.warn(e); }
+    if (v === 'k') kick = true;
+  }
+  if (A.stats) A.stats[style] = (A.stats[style] || 0) + 1;
+  return kick;
+}
+/* one or two bars of a beat on its own, to hear a style when it is picked */
+let PV = null;
+function previewGroove(style, meter, spb, bars) {
+  if (!eng() || !soundOn() || style === 'off') return;
+  if (PV) { const old = PV; old.gain.setTargetAtTime(0, A.ac.currentTime, .03); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 300); }
+  const g = A.ac.createGain(); g.connect(A.beat); PV = g;
+  const per = meter === 'b4' ? 16 : 12, t0 = A.ac.currentTime + .06;
+  for (let i = 0; i < per * (bars || 1); i++) grooveHit(style, meter, i % per, t0 + i * spb / 4, g, .9);
+  grooveHit(style, meter, 0, t0 + per * (bars || 1) * spb / 4, g, .9); // land on the one
+  setTimeout(() => { if (PV === g) PV = null; try { g.disconnect(); } catch (e) {} }, (per * (bars || 1) * spb / 4 + 1.5) * 1000);
+}
 const now = () => (eng() ? A.ac.currentTime : 0);
 const CHORD = { C: { bass: 48, tri: [55, 60, 64] }, F: { bass: 53, tri: [57, 60, 65] }, G: { bass: 43, tri: [55, 59, 62] } };
 function chordHit(ch, t, v, out, bass) {
@@ -312,6 +472,8 @@ const IC = {
   boom: c => `<ellipse cx="20" cy="13" rx="14" ry="6" fill="#fff"/><path d="M6 13v13c0 3.3 6.3 6 14 6s14-2.7 14-6V13c0 3.3-6.3 6-14 6S6 16.3 6 13z" fill="#fff"/><path d="M8 20l6 10M20 20v11M32 20l-6 10" stroke="${c}" stroke-width="2" opacity=".55"/><path d="M27 2l-5 9M33 4l-8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
   clap: c => `<g transform="rotate(-20 14 22)"><rect x="7" y="9" width="13" height="24" rx="6.5" fill="#fff"/></g><g transform="rotate(20 26 22)"><rect x="20" y="9" width="13" height="24" rx="6.5" fill="#fff"/></g><path d="M6 6l3 3M20 2v4M34 6l-3 3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 14v14" stroke="${c}" stroke-width="2" opacity=".4"/>`,
   sparkle: () => `<path d="M18 3Q18 18 33 18Q18 18 18 33Q18 18 3 18Q18 18 18 3Z" fill="#fff"/><path d="M32 25Q32 31 38 31Q32 31 32 37Q32 31 26 31Q32 31 32 25Z" fill="#fff"/>`,
+  cloud: c => `<path d="M11 31a7 7 0 0 1-1-14 9 9 0 0 1 17-3.4A7.5 7.5 0 0 1 30 31z" fill="#fff"/><circle cx="15" cy="23" r="1.8" fill="${c}" opacity=".5"/><circle cx="25" cy="23" r="1.8" fill="${c}" opacity=".5"/><path d="M17.5 26.5q2.5 2 5 0" stroke="${c}" stroke-opacity=".5" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  drum: c => `<path d="M7 16v13c0 3.3 5.8 6 13 6s13-2.7 13-6V16" fill="${c}"/><ellipse cx="20" cy="16" rx="13" ry="5.5" fill="#fff"/><path d="M8.5 22l5 9M20 23v11M31.5 22l-5 9" stroke="#fff" stroke-width="2.2" opacity=".8"/><path d="M14 3l5 10M27 3l-5 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="13.5" cy="3" r="2.6" fill="#fff"/><circle cx="27.5" cy="3" r="2.6" fill="#fff"/>`,
 };
 const icon = (name, c) => `<svg viewBox="0 0 40 40" aria-hidden="true">${IC[name](c || '#a46bff')}</svg>`;
 const NOTE_SVG = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l11-2.5v12.5" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.8" rx="3.6" ry="2.8" fill="${c}"/><ellipse cx="17.5" cy="15.3" rx="3.6" ry="2.8" fill="${c}"/><path d="M9 8.5l11-2.5" stroke="${c}" stroke-width="2.4"/></svg>`;
@@ -331,6 +493,7 @@ const UI = {
   modethink: () => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 27a7 7 0 0 1-1-14 9 9 0 0 1 17-3 7 7 0 0 1 4 13 6 6 0 0 1-7 4z" fill="#fff" stroke="#a46bff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="11" cy="32" r="2.6" fill="#a46bff"/><circle cx="6" cy="37" r="1.6" fill="#a46bff"/><path d="M20 10l1.8 4 4.2.4-3.2 2.8 1 4.2-3.8-2.2-3.8 2.2 1-4.2-3.2-2.8 4.2-.4z" fill="#ff6fae"/></svg>`,
   modebeat: () => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="3" width="9" height="34" rx="4.5" fill="#ffd0e6"/><rect x="15.5" y="3" width="9" height="34" rx="4.5" fill="#fff09a"/><rect x="27" y="3" width="9" height="34" rx="4.5" fill="#aad6ff"/><circle cx="8.5" cy="12" r="4.5" fill="#ff6b8b"/><circle cx="20" cy="22" r="4.5" fill="#ffb100"/><circle cx="31.5" cy="31" r="4.5" fill="#4aa8ff"/></svg>`,
   lock: () => US.icon('lock'),
+  drum: () => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 18v11c0 3.6 6.3 6.5 14 6.5S34 32.6 34 29V18" fill="#ff8fc8" stroke="#d84f96" stroke-width="2"/><path d="M9 24l4 9M20 25v10M31 24l-4 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="20" cy="18" rx="14" ry="6" fill="#fff6fb" stroke="#d84f96" stroke-width="2"/><path d="M12 3l6 12M28 3l-6 12" stroke="#a0703a" stroke-width="3" stroke-linecap="round"/><circle cx="11.5" cy="3.5" r="3" fill="#a46bff"/><circle cx="28.5" cy="3.5" r="3" fill="#a46bff"/><path class="slash" d="M5 5l30 30" stroke="#a46bff" stroke-width="4.5" stroke-linecap="round"/></svg>`,
 };
 const INST_ART = {
   piano: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="13" width="54" height="38" rx="8" fill="#fff" stroke="#a46bff" stroke-width="3.5"/><rect x="5" y="13" width="54" height="9" rx="4" fill="#d6bcff"/><g stroke="#d6bcff" stroke-width="2"><path d="M16 22v29M27 22v29M38 22v29M49 22v29"/></g><g fill="#5a3a86"><rect x="13" y="22" width="6" height="16" rx="2"/><rect x="24" y="22" width="6" height="16" rx="2"/><rect x="35" y="22" width="6" height="16" rx="2"/><rect x="46" y="22" width="6" height="16" rx="2"/></g></svg>`,
@@ -425,6 +588,18 @@ const CSS = `
 .ms-song .lk { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; }
 .ms-song.new::after { content: "NEW"; position: absolute; top: 12px; left: -30px; transform: rotate(-35deg); background: #ff6fae; color: #fff; font-size: 13px; padding: 3px 34px; letter-spacing: 1px; }
 .ms-song:active { transform: scale(.9); }
+.ms-song.pop::before { background: linear-gradient(170deg, #ffd3f0, #e6d6ff 38%, #d8f3ff 62%, #fff 88%); }
+.ms-song.pop { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffb3e2, var(--shadow); }
+.ms-song .spk { position: absolute; top: 6px; right: 8px; font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 0 #fff); animation: msTwinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -170ms); }
+@keyframes msTwinkle { 0%, 100% { transform: scale(.85) rotate(-10deg); } 50% { transform: scale(1.15) rotate(12deg); } }
+/* beat on / off in a song */
+.ms-beatbtn { flex: none; transition: transform .3s var(--bounce); }
+.ms-beatbtn svg { width: 44px; height: 44px; }
+.ms-beatbtn .slash { opacity: 0; transition: opacity .2s; }
+.ms-beatbtn.off { background: #efe7f8; }
+.ms-beatbtn.off svg { filter: grayscale(.85); opacity: .75; }
+.ms-beatbtn.off .slash { opacity: 1; }
+.ms-beatbtn:not(.off) { box-shadow: 0 0 0 4px #ff9fcc, var(--shadow); }
 @keyframes msPop { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
 /* ---------- play */
 .ms-play { height: calc(100vh - var(--bar) - 36px); height: calc(100dvh - var(--bar) - 36px); min-height: 440px; position: relative; }
@@ -558,6 +733,16 @@ const CSS = `
   .ms-side .ms-ctrl .btn.big { min-height: 84px; }
   .ms-side .ms-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 }
+.ms-beats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; background: #fff; border-radius: 34px; padding: 6px 8px; box-shadow: var(--shadow); max-width: 100%; }
+.ms-beatlbl { width: 46px; height: 46px; display: grid; place-items: center; }
+.ms-beatlbl svg { width: 40px; height: 40px; } .ms-beatlbl .slash { display: none; }
+.ms-bt { width: 58px; height: 58px; border-radius: 50%; font-size: 32px; line-height: 1; display: grid; place-items: center; background: #f6f0ff; transition: transform .3s var(--bounce), background .2s; }
+.ms-bt.on { background: linear-gradient(180deg, #ffd0ec, #ff8fc8); box-shadow: 0 4px 0 #d84f96; }
+.ms-bt:active { transform: scale(.86); }
+@media (orientation: landscape) and (min-width: 900px) {
+  .ms-side .ms-beats { display: grid; grid-template-columns: repeat(4, 58px); padding: 8px 12px; border-radius: 30px; }
+}
+@media (max-width: 420px) { .ms-bt { width: 50px; height: 50px; font-size: 28px; } .ms-beatlbl { display: none; } }
 /* save sheet */
 .ms-save { text-align: center; }
 .ms-save h3 { font-size: 34px; margin: 4px 0 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -584,7 +769,8 @@ const T = []; // view-level timers
 function later(fn, ms) { const id = setTimeout(fn, ms); T.push(id); return id; }
 function clearLater() { T.splice(0).forEach(clearTimeout); }
 const STAR = (off) => US.icon('star').replace('<svg', `<svg class="${off ? 'off' : ''}"`);
-const palFor = (i, n) => n <= 1 ? 2 : Math.round(i * 5 / (n - 1));
+/* key i of n -> palette index; 7 and 8 notes slot teal (and magenta) into the rainbow */
+const palFor = (i, n) => n <= 1 ? 2 : n === 7 ? [0, 1, 2, 3, 6, 4, 5][i] : n >= 8 ? [0, 1, 2, 3, 6, 4, 5, 7][Math.min(i, 7)] : Math.round(i * 5 / (n - 1));
 function anim(el, frames, o) { if (!el || !el.animate) return null; try { return el.animate(frames, o); } catch (e) { return null; } }
 function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
 
@@ -755,15 +941,15 @@ function makeArt() {
 
 /* ---------------- song picker */
 function renderSongs(host) {
-  const m = st(), open = songsOpen();
+  const m = st();
   host.innerHTML = `<div class="ms-screen">
     <div class="ms-head">${backBtn('menu')}<h2>Songs</h2><span class="spacer"></span></div>
     <div class="ms-modes">${MODES.map(x => `<button class="ms-mode${m.mode === x.id ? ' on' : ''}" data-mode="${x.id}" data-say="${esc(x.say)}">${UI['mode' + x.id]()}<span>${x.label}</span></button>`).join('')}</div>
     <div class="ms-songs">${SONGS.map((s, i) => {
-      const d = m.done[s.id], ok = i < open, stars = d ? d.stars : 0;
-      return `<button class="ms-song${ok ? '' : ' locked'}${ok && !d && i >= START_SONGS ? ' new' : ''}" data-song="${s.id}" style="--i:${i};--c1:${PAL[i % 6][1]}" aria-label="${esc(s.name)}">
+      const d = m.done[s.id], ok = songOpen(s), stars = d ? d.stars : 0;
+      return `<button class="ms-song${ok ? '' : ' locked'}${ok && s.pop ? ' pop' : ''}${ok && !d && i >= START_SONGS ? ' new' : ''}" data-song="${s.id}" style="--i:${i};--c1:${PAL[i % 6][1]}" aria-label="${esc(s.name)}">
         <span class="em">${s.em}</span><span class="nm">${esc(s.name)}</span>
-        <span class="sts">${[1, 2, 3].map(k => STAR(k > stars)).join('')}</span>${ok ? '' : `<span class="lk">${UI.lock()}</span>`}</button>`;
+        <span class="sts">${[1, 2, 3].map(k => STAR(k > stars)).join('')}</span>${ok ? (s.pop ? '<span class="spk" aria-hidden="true">✨</span>' : '') : `<span class="lk">${UI.lock()}</span>`}</button>`;
     }).join('')}</div>
   </div>`;
   wireBack(host);
@@ -786,14 +972,37 @@ let G = null;  // game state for the song on screen
 function newRun() {
   stopRun();
   const ac = eng();
-  R = { alive: true, timers: [], raf: 0, bus: null };
-  if (ac) { R.bus = ac.createGain(); R.bus.connect(A.bus); }
+  R = { alive: true, timers: [], raf: 0, bus: null, beat: null };
+  if (ac) {
+    R.bus = ac.createGain(); R.bus.connect(A.bus);
+    R.beat = ac.createGain(); R.beat.gain.value = G && beatOnFor(G.song) ? 1 : 0; R.beat.connect(A.beat);
+  }
   return R;
 }
 function stopRun() {
   if (!R) return;
   const r = R; R = null; r.alive = false; r.timers.forEach(clearTimeout); cancelAnimationFrame(r.raf);
-  if (r.bus && A.ac) { try { r.bus.gain.setTargetAtTime(0, A.ac.currentTime, .04); setTimeout(() => { try { r.bus.disconnect(); } catch (e) {} }, 400); } catch (e) {} }
+  [r.bus, r.beat].forEach(bus => { if (bus && A.ac) { try { bus.gain.cancelScheduledValues(A.ac.currentTime); bus.gain.setTargetAtTime(0, A.ac.currentTime, .04); setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 400); } catch (e) {} } });
+}
+/* the song's drum beat under song beats [b0, b1), song beat b0 landing at t0. It always gets
+   scheduled (into R.beat), and the drum button just opens or closes that bus, so turning the
+   beat on mid-song comes in on the very next sixteenth. Bars follow the song's own bar grid. */
+function grooveSpan(r, b0, b1, t0, spb) {
+  const s = G.song; if (!r.beat || !s.groove || s.groove === 'off') return;
+  const shift = -s.barStart(0), per = s.bar * 4;
+  let k = Math.ceil((b0 + shift) * 4 - 1e-6);
+  // a short look-ahead pump rather than hundreds of drum nodes queued at once
+  const pump = () => {
+    if (!r.alive) return;
+    const horizon = now() + .35;
+    for (; k / 4 - shift < b1 - 1e-6; k++) {
+      const x = k / 4 - shift, t = t0 + (x - b0) * spb;
+      if (t > horizon) break;
+      if (t >= now() - .01) grooveHit(s.groove, s.meter, ((k % per) + per) % per, t, r.beat, .9);
+    }
+    if (k / 4 - shift < b1 - 1e-6) r.timers.push(setTimeout(pump, 120));
+  };
+  pump();
 }
 function at(r, t, fn) {
   const ms = Math.max(0, (t - now()) * 1000);
@@ -811,7 +1020,8 @@ function renderPlay(host, song) {
   const dots = song.notes.map((x, i) => `<i class="${i >= song.split ? 'h' : 'p'}"></i>`).join('');
   host.innerHTML = `<div class="ms-screen ms-play mode-${mode}" style="--nk:${song.keys.length}">
     <div class="ms-ptop">${backBtn('songs')}<span class="em" data-say="${esc(song.name)}">${song.em}</span>
-      <div class="ms-track"><div class="ms-fill"></div><div class="ms-dots">${dots}</div><div class="ms-goalstar">${US.icon('star')}</div></div></div>
+      <div class="ms-track"><div class="ms-fill"></div><div class="ms-dots">${dots}</div><div class="ms-goalstar">${US.icon('star')}</div></div>
+      ${song.groove ? `<button class="round ms-beatbtn${beatOnFor(song) ? '' : ' off'}" data-quiet aria-label="Beat" aria-pressed="${beatOnFor(song)}">${UI.drum()}</button>` : ''}</div>
     <div class="ms-stage"><div class="ms-lanes">${lanes}</div><div class="ms-dancer"></div><div class="ms-cue"></div><div class="ms-count"></div></div>
     <div class="ms-keys">${keys}</div>
     <div class="ms-end"></div>
@@ -827,6 +1037,16 @@ function renderPlay(host, song) {
   const dw = $('.ms-dots', host).getBoundingClientRect().width;
   if (dw / n < 15) $('.ms-dots', host).classList.add('tiny');
   sizeKeys();
+  const bb = $('.ms-beatbtn', host);
+  if (bb) bb.addEventListener('click', () => {
+    const on = !beatOnFor(song); m.beatOn[song.id] = on; US.save();
+    bb.classList.toggle('off', !on); bb.setAttribute('aria-pressed', on);
+    anim(bb, [{ transform: 'scale(1)' }, { transform: 'scale(1.25) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+    US.say(on ? beatById(song.groove).say : 'No beat.');
+    if (G) G.dancer.hop();
+    if (R && R.alive && R.beat && A.ac) { R.beat.gain.cancelScheduledValues(A.ac.currentTime); R.beat.gain.setTargetAtTime(on ? 1 : 0, A.ac.currentTime, .02); }
+    else if (on) previewGroove(song.groove, song.meter, spbOf(song, mode), 1);
+  });
   $('.ms-keys', host).addEventListener('pointerdown', e => {
     const b = e.target.closest('.ms-key'); if (!b) return;
     e.preventDefault(); keyTap(+b.dataset.k);
@@ -886,6 +1106,7 @@ function scheduleSpan(r, from, to, t0, o) {
     at(r, t, () => { const k = keyOf(midi); flashKey(k); if (o.dots !== false) markDot(i); if (Math.random() < .7) flyNote(G.keys[k], keyColor(k), $('.ms-dancer', G.el)); });
   }
   accompany(r, b0, b1, t0, spb);
+  grooveSpan(r, b0, b1, t0, spb);
   for (let b = Math.ceil(b0 / s.beat) * s.beat; b < b1 - 1e-6; b += s.beat) at(r, t0 + (b - b0) * spb, () => G.dancer.beat(s.beat * spb * 1000 * .9));
   return t0 + (b1 - b0) * spb;
 }
@@ -970,7 +1191,7 @@ function beatTurn(r, ponyEnd, spb) {
   const ticks = s.bar === 3 ? 3 : 4;
   for (let i = 0; i < ticks; i++) {
     const t = ponyEnd + i * (gapBeats * spb / ticks);
-    drum(i === ticks - 1 ? 'sparkle' : 'clap', t, .25, r.bus);
+    drum(i === ticks - 1 ? 'sparkle' : 'clap', t, beatOnFor(s) ? .14 : .25, r.bus);
     at(r, t, () => { const c = $('.ms-count', G.el); if (!c) return; c.innerHTML = `<b>${ticks - i > 3 ? '♪' : ticks - i}</b>`; });
   }
   at(r, ponyEnd, () => { G.phase = 'beat'; G.el.classList.remove('listening'); cue(CUE.beat(), 2400); });
@@ -987,6 +1208,8 @@ function beatTurn(r, ponyEnd, spb) {
   }
   const end = herT0 + (s.len - b0) * spb;
   accompany(r, b0, s.len, herT0, spb);
+  grooveSpan(r, b0, b0 + gapBeats, ponyEnd, spb); // the count-in bar: one more bar of the song's grid
+  grooveSpan(r, b0, s.len, herT0, spb);
   for (let b = Math.ceil(b0 / s.beat) * s.beat; b < s.len - 1e-6; b += s.beat) at(r, herT0 + (b - b0) * spb, () => G.dancer.beat(s.beat * spb * 900));
   G.beatEnd = end;
   const frame = () => {
@@ -1055,8 +1278,8 @@ function finishSong() {
   queueAward({ gems: first ? 5 : 2, stars, reason: first ? 'You finished the song!' : null });
   if (firstMode && mode !== 'glow') queueAward({ gems: 3, reason: mode === 'beat' ? 'You played to the beat!' : 'You played it from memory!' });
   if (first) {
-    const newSong = SONGS[START_SONGS + before];
-    if (newSong && START_SONGS + before < SONGS.length) queueAward({ gems: 3, reason: `A new song! ${newSong.name}!` });
+    const fresh = SONGS.slice(Math.min(SONGS.length, START_SONGS + before * OPEN_PER_SONG), Math.min(SONGS.length, START_SONGS + after * OPEN_PER_SONG)).filter(x => !m.done[x.id]);
+    if (fresh.length) queueAward({ gems: 3, reason: fresh.length > 1 ? `New songs! ${fresh.map(x => x.name).join(' and ')}!` : `A new song! ${fresh[0].name}!` });
     INSTS.forEach(i => { if (i.need > before && i.need <= after) queueAward({ gems: 5, stars: 1, reason: `You got the ${i.name}!` }); });
     if (after >= MAGIC_AT && !m.magic) { m.magic = true; US.save(); queueAward({ pony: magicPony(), reason: 'A Music Magic pony!' }); }
   }
@@ -1112,13 +1335,16 @@ function renderBuild(host) {
         </div>
         <div class="ms-ctrl">
           <div class="ms-pill" role="group" aria-label="Speed">
-            <button data-tempo="turtle" data-say="Slow turtle!" aria-label="Slow">🐢</button>
-            <button data-tempo="bunny" data-say="Fast bunny!" aria-label="Fast">🐰</button>
+            ${TEMPO_UI.map(([id, em, say, lbl]) => `<button data-tempo="${id}" data-say="${esc(say)}" aria-label="${lbl}">${em}</button>`).join('')}
           </div>
           <div class="ms-pill" role="group" aria-label="Length">
             <button data-len="8" data-say="Short song" aria-label="Short"><b>8</b></button>
             <button data-len="16" data-say="Long song" aria-label="Long"><b>16</b></button>
           </div>
+        </div>
+        <div class="ms-beats" role="group" aria-label="Beat">
+          <span class="ms-beatlbl" data-say="Pick a beat!" aria-hidden="true">${UI.drum()}</span>
+          ${BEATS.map(b => `<button class="ms-bt" data-beat="${b.id}" data-quiet data-say="${esc(b.say)}" aria-label="${esc(b.name)}">${b.em}</button>`).join('')}
         </div>
         ${instShelf()}
       </div>
@@ -1131,12 +1357,20 @@ function renderBuild(host) {
   $$('[data-b]', host).forEach(b => b.addEventListener('click', () => buildAct(b.dataset.b, b)));
   $$('[data-tempo]', host).forEach(b => b.addEventListener('click', () => { m.tempo = b.dataset.tempo; d.tempo = m.tempo; US.save(); syncPills(); B.dancer.hop(); }));
   $$('[data-len]', host).forEach(b => b.addEventListener('click', () => { d.steps = +b.dataset.len; US.save(); syncPills(); drawGrid(); }));
+  $$('[data-beat]', host).forEach(b => b.addEventListener('click', () => {
+    draft().beat = b.dataset.beat; US.save(); syncPills();
+    anim(b, [{ transform: 'scale(1)' }, { transform: 'scale(1.25) rotate(-8deg)', offset: .4 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+    if (b.dataset.beat === 'off') { B.dancer.sway(-1); return; }
+    B.dancer.hop();
+    if (!SEQ.playing) previewGroove(b.dataset.beat, 'b4', stepDur() * 2, 1); // playing: it switches on the next sixteenth
+  }));
   syncPills(); drawGrid(); drawMine();
 }
 function syncPills() {
   const m = st(), d = draft();
   $$('[data-tempo]', B.host).forEach(b => b.classList.toggle('on', b.dataset.tempo === m.tempo));
   $$('[data-len]', B.host).forEach(b => b.classList.toggle('on', +b.dataset.len === (d.steps || 8)));
+  $$('[data-beat]', B.host).forEach(b => { const on = b.dataset.beat === d.beat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $$('.ms-inst', B.host).forEach(b => b.classList.toggle('on', b.dataset.inst === st().inst && instOpen(instById(b.dataset.inst))));
 }
 function gridLayout() {
@@ -1146,7 +1380,7 @@ function gridLayout() {
   const two = steps === 16 && !wide && availW < 16 * 46;
   const cols = two ? 8 : steps, rows = two ? 14 : 7;
   const gap = W < 520 ? 4 : 7;
-  const availH = H - 76 - 12 - 80 - (wide ? 78 : 420) - (two ? 20 : 0);
+  const availH = H - 76 - 12 - 80 - (wide ? 78 : 500) - (two ? 20 : 0);
   let cs = Math.floor((availW - gap * (cols - 1)) / cols);
   if (!two && W >= 600) cs = Math.min(cs, Math.floor((availH - gap * (rows - 1) - 14) / rows));
   cs = Math.max(34, Math.min(cs, 104));
@@ -1212,13 +1446,14 @@ function seqStart() {
   if (!eng()) return;
   SEQ.playing = true; SEQ.step = 0; SEQ.next = now() + .08;
   SEQ.bus = A.ac.createGain(); SEQ.bus.connect(A.bus);
+  SEQ.beatBus = A.ac.createGain(); SEQ.beatBus.connect(A.beat);
   B.el.classList.add('playing'); B.playBtn.classList.add('on'); B.playBtn.innerHTML = UI.stop(); B.playBtn.setAttribute('aria-label', 'Stop');
   clearInterval(SEQ.timer); SEQ.timer = setInterval(seqTick, 25); seqTick();
 }
 function seqStop() {
   if (!SEQ.playing) return;
   SEQ.playing = false; clearInterval(SEQ.timer); SEQ.vis && SEQ.vis.forEach(clearTimeout); SEQ.vis = [];
-  if (SEQ.bus && A.ac) { const b = SEQ.bus; b.gain.setTargetAtTime(0, A.ac.currentTime, .05); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 500); }
+  [SEQ.bus, SEQ.beatBus].forEach(b => { if (b && A.ac) { b.gain.setTargetAtTime(0, A.ac.currentTime, .05); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 500); } });
   if (B && B.el) { B.el.classList.remove('playing'); B.playBtn.classList.remove('on'); B.playBtn.innerHTML = UI.play(); B.playBtn.setAttribute('aria-label', 'Play'); $$('.ms-mycard.playing', B.host).forEach(x => x.classList.remove('playing')); }
 }
 function seqTick() {
@@ -1230,14 +1465,22 @@ function seqTick() {
     const v = on.length ? .9 / Math.sqrt(on.length) : 0;
     on.forEach(r => play(inst, t, ROWS[r], sd * 1.7, v, SEQ.bus));
     if (d.g[6][c]) drum(DRUMS[d.g[6][c]], t, .8, SEQ.bus);
+    // the beat: one bar = 8 steps, so it loops with an 8 or a 16 step song
+    let kick = false;
+    if (d.beat && d.beat !== 'off') {
+      const j = (SEQ.step % 8) * 2;
+      kick = grooveHit(d.beat, 'b4', j, t, SEQ.beatBus);
+      grooveHit(d.beat, 'b4', j + 1, t + sd / 2, SEQ.beatBus);
+    }
     const ms = Math.max(0, (t - now()) * 1000);
-    (SEQ.vis = SEQ.vis || []).push(setTimeout(() => stepVisual(c, sd), ms));
+    (SEQ.vis = SEQ.vis || []).push(setTimeout(() => stepVisual(c, sd, kick), ms));
     if (SEQ.vis.length > 40) SEQ.vis.splice(0, 20);
     SEQ.next += sd; SEQ.step++;
   }
 }
-function stepVisual(c, sd) {
+function stepVisual(c, sd, kick) {
   if (!SEQ.playing || !B || !B.L) return;
+  if (kick) { const bt = $('.ms-bt.on', B.host); if (bt) anim(bt, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: .25 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' }); }
   const L = B.L, bi = L.two ? (c >= 8 ? 1 : 0) : 0, col = L.two ? c % 8 : c;
   $$('.ms-gblock', B.wrap).forEach((blk, i) => {
     const ph = $('.ms-ph', blk);
@@ -1298,7 +1541,7 @@ function saveSheet() {
     }));
     $('#msSave', body).addEventListener('click', () => {
       const name = (inp.value || '').trim().slice(0, 24) || nameFor(pic);
-      const song = { id: 's' + Date.now().toString(36), name, pic: PICS[pic][0], inst: st().inst, tempo: st().tempo, steps: d.steps || 8, g: US.clone(d.g), t: Date.now() };
+      const song = { id: 's' + Date.now().toString(36), name, pic: PICS[pic][0], inst: st().inst, tempo: st().tempo, beat: d.beat || 'off', steps: d.steps || 8, g: US.clone(d.g), t: Date.now() };
       m.mine.unshift(song); if (m.mine.length > 40) m.mine.length = 40;
       const firstSave = !m.saved; m.saved = (m.saved || 0) + 1; US.save();
       close('save');
@@ -1332,7 +1575,7 @@ function loadMine(id) {
   const m = st(), s = m.mine.find(x => x.id === id); if (!s) return;
   seqStop();
   const g = blankGrid(); (s.g || []).forEach((row, r) => row.forEach((v, c) => { if (r < 7 && c < 16) g[r][c] = v | 0; }));
-  m.draft = { g, steps: s.steps === 16 ? 16 : 8 };
+  m.draft = { g, steps: s.steps === 16 ? 16 : 8, beat: BEATS.some(b => b.id === s.beat) ? s.beat : 'off' }; // songs saved before beats had none
   if (instOpen(instById(s.inst))) m.inst = s.inst;
   if (TEMPO[s.tempo]) m.tempo = s.tempo;
   US.save(); syncPills(); drawGrid();
@@ -1378,7 +1621,26 @@ document.addEventListener('visibilitychange', () => {
   } else if (resumeSong) { const s = resumeSong; resumeSong = null; if (SCREEN === 'play') go('play', { song: s }); }
 });
 /* for tests and the grown-up corner */
-US.song = { SONGS, INSTS, play, drum, go: s => go(s, {}), state: st,
+US.song = { SONGS, INSTS, BEATS, play, drum, go: (s, o) => go(s, o || {}), state: st, stats: () => Object.assign({}, A.stats),
+  /* render a beat offline under a melody and measure both (tests): {beat, melody, mix} each {peak, rms} */
+  measureBeat(style, o) {
+    o = o || {};
+    const bpm = o.bpm || 104, spb = 60 / bpm, bars = o.bars || 2, secs = bars * 4 * spb + 1, sr = 44100;
+    const live = { ac: A.ac, bus: A.bus, beat: A.beat, cache: A.cache, waves: A.waves };
+    const tw = [60, 60, 67, 67, 69, 69, 67, 67, 65, 65, 64, 64, 62, 62, 60, 60];
+    const one = (withBeat, withMel) => {
+      const oc = new OfflineAudioContext(1, Math.floor(sr * secs), sr);
+      A.ac = oc; A.cache = {}; A.waves = {};
+      A.bus = oc.createGain(); A.bus.gain.value = .85; A.bus.connect(oc.destination);
+      A.beat = oc.createGain(); A.beat.gain.value = BEAT_LVL; A.beat.connect(oc.destination);
+      try {
+        if (withMel) tw.slice(0, bars * 4 * 2).forEach((m, i) => VOICES[o.inst || 'piano'](.05 + i * spb / 2, m, spb / 2 * .9, .9, A.bus));
+        if (withBeat) for (let i = 0; i < bars * 16; i++) grooveHit(style, 'b4', i % 16, .05 + i * spb / 4, A.beat);
+      } finally { Object.assign(A, live); }
+      return oc.startRendering().then(b => { const d = b.getChannelData(0); let pk = 0, ss = 0, bad = false; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (!(v < 10)) bad = true; if (v > pk) pk = v; ss += d[i] * d[i]; } return { peak: +pk.toFixed(3), rms: +Math.sqrt(ss / d.length).toFixed(4), nan: bad }; });
+    };
+    return Promise.all([one(true, false), one(false, true), one(true, true)]).then(([beat, melody, mix]) => ({ beat, melody, mix }));
+  },
   /* render one voice offline and measure it (tests): {peak, rms, tail} */
   measure(inst, midi, secs) {
     const live = A.ac, liveBus = A.bus, liveCache = A.cache, liveWaves = A.waves;
