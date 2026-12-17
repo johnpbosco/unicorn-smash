@@ -1,6 +1,6 @@
 // Network first, cache as fallback: a deploy shows up on the next load,
 // and the app still opens with no connection. Bump CACHE when SHELL changes.
-const CACHE = 'unicornsmash-v7';
+const CACHE = 'unicornsmash-v8';
 const SHELL = [
   './', 'index.html', 'styles.css', 'fonts/lilita-one.woff2', 'manifest.webmanifest',
   'core.js', 'ponies.js', 'home.js', 'stable.js', 'maker.js', 'eggs.js', 'welcome.js', 'run.js', 'color.js', 'song.js', 'battle.js',

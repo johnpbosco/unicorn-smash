@@ -707,6 +707,8 @@ const CSS = `
 .ms-pill button b { font-size: 24px; }
 .ms-pill button:active { transform: scale(.88); }
 .ms-playbtn.on { background: linear-gradient(180deg, #ffb0b0, #ff6b6b); box-shadow: 0 6px 0 #d64545, 0 12px 22px #ff6b6b55; }
+.ms-clear { display: flex; align-items: center; gap: 10px; padding: 8px 24px; min-height: 62px; font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #0002; background: linear-gradient(180deg, #ffa3c4, #ff6f9e); box-shadow: 0 6px 0 #d64578, 0 12px 22px #ff6f9e55; }
+.ms-clear svg { width: 34px; height: 34px; } .ms-clear svg path[stroke] { stroke: #ff6f9e; }
 .ms-clear.sure { animation: msShake .4s ease-in-out 2; background: linear-gradient(180deg, #ffb0b0, #ff6b6b); box-shadow: 0 6px 0 #d64545; }
 @keyframes msShake { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .ms-build .ms-shelf { margin: 0; }
@@ -1330,9 +1332,9 @@ function renderBuild(host) {
         <div class="ms-ctrl">
           <button class="btn mint big ms-playbtn" data-b="play" aria-label="Play">${UI.play()}</button>
           <button class="btn sun" data-b="dice" data-say="Magic song!" aria-label="Magic song">${US.icon('dice')}</button>
-          <button class="btn sky ms-clear" data-b="clear" aria-label="Clear">${UI.trash()}</button>
           <button class="btn" data-b="save" data-say="Save my song!" aria-label="Save">${UI.save()}</button>
         </div>
+        <button class="btn ms-clear" data-b="clear" aria-label="Clear all">${UI.trash()}<span>Clear All</span></button>
         <div class="ms-ctrl">
           <div class="ms-pill" role="group" aria-label="Speed">
             ${TEMPO_UI.map(([id, em, say, lbl]) => `<button data-tempo="${id}" data-say="${esc(say)}" aria-label="${lbl}">${em}</button>`).join('')}
@@ -1503,9 +1505,11 @@ function buildAct(a, btn) {
   if (a === 'clear') {
     if (!clearSure) { clearSure = 1; btn.classList.add('sure'); US.say('Tap again to clear!'); later(() => { clearSure = 0; btn.classList.remove('sure'); }, 2600); return; }
     clearSure = 0; btn.classList.remove('sure');
+    if (SEQ.playing) seqStop();
     $$('.ms-cell.on', B.wrap).forEach((cell, i) => anim(cell, [{ transform: 'scale(1)', opacity: 1 }, { transform: `translateY(-30px) scale(.2) rotate(${(i % 2 ? 1 : -1) * 90}deg)`, opacity: 0 }], { duration: 380, delay: i * 12, easing: 'ease-in' }));
     US.sfx('whoosh');
-    setTimeout(() => { d.g = blankGrid(); US.save(); if (SCREEN === 'build') drawGrid(); }, 420);
+    US.say('All clear!');
+    setTimeout(() => { d.g = blankGrid(); d.beat = 'off'; d.steps = 8; US.save(); if (SCREEN === 'build') { syncPills(); drawGrid(); } }, 420);
     return;
   }
   if (a === 'dice') {
