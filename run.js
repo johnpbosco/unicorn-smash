@@ -456,7 +456,9 @@ const FPS = { frames: 0, t: 0, fps: 0, samples: [] };
 
 function layout() {
   if (!CV) return;
-  const r = CV.getBoundingClientRect(); if (!r.width || !r.height) return false;
+  // clientWidth/Height, NOT getBoundingClientRect: the view slides in with scale(.94) and a bounce,
+  // and a rect read mid-animation sized the whole game to the shrunken box, then CSS stretched it (the "zoomed in" bug)
+  const r = { width: CV.clientWidth, height: CV.clientHeight }; if (!r.width || !r.height) return false;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const portrait = r.height > r.width * 1.1, narrow = r.width < 560;
   const s = Math.max(.42, Math.min(r.height / 540, r.width / (narrow ? 540 : portrait ? 620 : 740)));
@@ -1461,6 +1463,7 @@ function wire() {
   game.addEventListener('contextmenu', e => e.preventDefault());
 }
 let winWired = false;
+let RO = null, RT2 = 0;
 function wireWindow() {
   if (winWired) return; winWired = true;
   const up = e => { release(e.pointerId); const jb = EL && $('.rr-jump', EL); if (jb && (!G || !G.ptrs.size)) jb.classList.remove('dn'); };
@@ -1490,6 +1493,8 @@ US.addView({
   html: () => viewHTML(),
   onShow(el) {
     EL = el; CV = $('.rr-cv', el); CTX = CV.getContext('2d', { alpha: false });
+    // the canvas can change size without a window resize (iPad toolbars, the view's entrance animation): watch it directly
+    if (window.ResizeObserver) { if (RO) RO.disconnect(); RO = new ResizeObserver(() => { clearTimeout(RT2); RT2 = setTimeout(onResize, 120); }); RO.observe(CV); }
     wire(); wireWindow();
     G = null; ART = null; SPR = {};
     paintMap();
