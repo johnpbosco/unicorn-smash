@@ -1,5 +1,5 @@
 /* Unicorn Smash -- color.js
-   The coloring book. A picker of line-art pages (16 drawn here, plus
+   The coloring book. A picker of line-art pages (37 drawn here, plus
    "Color MY pony", made from any pony in the stable), a canvas with
    tap-to-fill, crayons, magic brushes, stamps and stickers, a gallery,
    and rewards. Registers US.addView({id:'color'}).
@@ -386,6 +386,25 @@ const LOOK = {
   baby: { horn: 'spiral', maneStyle: 'puffy', tailStyle: 'puffy', acc: ['bow'], power: 'star' },
   bridge: { horn: 'swirl', wings: 'feather', maneStyle: 'flowing', tailStyle: 'flowing', power: 'rainbow' },
   bfly: { wings: 'butterfly', maneStyle: 'ponytail', tailStyle: 'flowing', power: 'butterfly' },
+  scoop: { horn: 'swirl', maneStyle: 'ponytail', tailStyle: 'curly', acc: ['bow'], power: 'heart' },
+  dance: { horn: 'spiral', maneStyle: 'bob', tailStyle: 'flowing', acc: ['starclip'], power: 'music' },
+  kite: { wings: 'feather', maneStyle: 'flowing', tailStyle: 'swirl', power: 'rainbow' },
+  beach: { horn: 'spiral', maneStyle: 'flowing', tailStyle: 'flowing', acc: ['flower'], power: 'sun' },
+  fall: { maneStyle: 'puffy', tailStyle: 'curly', acc: ['scarf'], power: 'flower' },
+  tea: { horn: 'spiral', maneStyle: 'flowing', tailStyle: 'flowing', acc: ['crown', 'necklace'], power: 'heart' },
+  falls: { horn: 'swirl', maneStyle: 'flowing', tailStyle: 'flowing', power: 'rainbow' },
+  candy: { horn: 'swirl', maneStyle: 'curly', tailStyle: 'curly', acc: ['bow'], power: 'heart' },
+  space: { horn: 'star', wings: 'star', maneStyle: 'flowing', tailStyle: 'swirl', power: 'star' },
+  pup: { maneStyle: 'ponytail', tailStyle: 'puffy', acc: ['flower'], power: 'sun' },
+  air: { horn: 'spiral', maneStyle: 'curly', tailStyle: 'curly', acc: ['scarf'], power: 'cloud' },
+  drag: { horn: 'crystal', maneStyle: 'flowing', tailStyle: 'flowing', power: 'crystal' },
+  fairy: { horn: 'spiral', wings: 'butterfly', maneStyle: 'flowing', tailStyle: 'flowing', acc: ['flowercrown'], power: 'butterfly' },
+  bday: { maneStyle: 'curly', tailStyle: 'curly', acc: ['necklace'], power: 'music' },
+  swing: { horn: 'spiral', maneStyle: 'ponytail', tailStyle: 'flowing', acc: ['bow'], power: 'sun' },
+  sleep: { horn: 'spiral', wings: 'feather', maneStyle: 'flowing', tailStyle: 'flowing', power: 'moon' },
+  bunny: { horn: 'spiral', maneStyle: 'puffy', tailStyle: 'puffy', acc: ['flowercrown'], power: 'flower' },
+  pj: { horn: 'spiral', maneStyle: 'curly', tailStyle: 'puffy', acc: ['bow'], power: 'moon' },
+  pj2: { wings: 'feather', maneStyle: 'flowing', tailStyle: 'curly', acc: ['flower'], power: 'star' },
 };
 const GROUND = y => hill(`M-10,${y} C150,${y - 14} 450,${y - 10} 610,${y} L610,610 L-10,610 Z`);
 const ponyAt = (look, cx, feet, s, o) => pony(look, cx - 128 * s, feet - 242 * s, s, o);
@@ -394,6 +413,194 @@ const MP = { cx: 300, feet: 550, s: 2.3 }; // the stable pony's page
 const MERTAIL = w => `<g data-extra="1" fill="#fff" stroke="${INK}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round">` +
   `<path d="M160,182 C170,210 160,236 132,244 C104,252 76,246 58,232 C46,222 40,208 38,194 C26,186 12,172 8,156 C22,160 34,168 42,176 C40,160 44,144 54,134 C56,152 54,170 52,184 C56,196 66,204 78,204 Q86,190 98,196 Q108,186 120,194 Q130,184 142,192 Q150,182 160,182 Z"/>` +
   `<path d="M84,216 Q94,226 104,216 M104,216 Q114,226 124,216 M124,216 Q134,226 144,216 M94,230 Q104,240 114,230 M114,230 Q124,240 134,230 M36,184 L18,163 M46,178 L50,148" fill="none" stroke-width="${f(w * .7)}"/></g>`;
+/* a pony extra (drawn in her own 256 box, over her): w = the line width in pony units */
+const PX = (w, inner) => `<g data-extra="1" fill="#fff" stroke="${INK}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round">${inner}</g>`;
+const TUTU = w => PX(w, `<path d="M84,134 Q126,146 170,130 L200,168 Q190,182 176,174 Q168,190 152,180 Q140,196 124,184 Q110,198 96,184 Q80,194 72,178 Q54,182 50,166 Z"/>` +
+  `<path d="M80,146 Q126,158 176,140" fill="none" stroke-width="${f(w * .7)}"/>`);
+const PARTYHAT = w => PX(w, `<path d="M134,84 L174,8 L206,72 Q172,94 134,84 Z"/><path d="M150,52 L192,44" fill="none" stroke-width="${f(w * .7)}"/><circle cx="174" cy="2" r="13"/>`);
+
+/* ---------- more line-art pieces for the newer pages */
+const shapeT = (d, x, y, s, rot) => P(T(d, x, y, s, rot));
+/* an ice cream cone: y = the rim of the cone, n scoops */
+function cone(x, y, s, n) {
+  let o = shapeT('M-30,0 L30,0 L0,92 Z', x, y, s) + P(T('M-18,14 L8,62 M14,10 L-6,52', x, y, s), NF + ' stroke-width="4"');
+  const SC = 'M-38,6 C-44,-44 44,-44 38,6 C32,16 24,4 16,14 C9,22 1,8 -7,15 C-15,22 -26,6 -38,6 Z';
+  for (let i = 0; i < (n || 2); i++) o += shapeT(SC, x, y - i * 34 * s, s * (1 - i * .1));
+  const ty = y - ((n || 2) - 1) * 34 * s - 32 * s;
+  return o + P(`M${f(x)},${f(ty - 8 * s)} Q${f(x + 4 * s)},${f(ty - 26 * s)} ${f(x + 14 * s)},${f(ty - 30 * s)}`, NF + ' stroke-width="4"') + Ci(x, ty - 4 * s, 11 * s);
+}
+/* a striped awning with a scalloped edge */
+function awning(x0, x1, y, n, h) {
+  const w = (x1 - x0) / n; let o = '';
+  for (let i = 0; i < n; i++) { const a = x0 + i * w, b = a + w; o += P(`M${f(a)},${f(y)} L${f(b)},${f(y)} L${f(b)},${f(y + h)} A${f(w / 2)},${f(w / 2)} 0 0 1 ${f(a)},${f(y + h)} Z`); }
+  return P(Rp(x0 - 6, y - 26, x1 + 6, y)) + o;
+}
+function kite(x, y, s, rot, tail) {
+  let o = '';
+  if (tail) {
+    const pts = [[0, 70], [-18, 110], [10, 150], [-14, 190], [6, 230]];
+    o += P(T(cr(pts.map(p => [p[0], p[1]]), false), x, y, s, rot), NF + ' stroke-width="4"');
+    [1, 2, 3].forEach(i => { o += P(T(T('M0,0 L-22,-15 L-22,15 Z M0,0 L22,-15 L22,15 Z', pts[i][0], pts[i][1], 1), x, y, s, rot)); });
+  }
+  return o + shapeT('M0,-64 L44,-6 L0,72 L-44,-6 Z', x, y, s, rot) + P(T('M0,-64 L0,72 M-44,-6 L44,-6', x, y, s, rot), NF + ' stroke-width="4"');
+}
+function umbrella(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  let o = P(t('M0,0 L0,-170'), NF + ' stroke-width="7"');
+  o += P(t('M-120,-150 C-110,-230 110,-230 120,-150 A30,30 0 0 0 60,-150 A30,30 0 0 0 0,-150 A30,30 0 0 0 -60,-150 A30,30 0 0 0 -120,-150 Z'));
+  o += P(t('M0,-226 L0,-150 M0,-226 C-40,-210 -58,-180 -60,-150 M0,-226 C40,-210 58,-180 60,-150'), NF + ' stroke-width="4"') + Ci(x, yb - 232 * s, 8 * s);
+  return o;
+}
+function sandcastle(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  const tower = (x0, x1, top) => `M${x0},0 L${x0},${top} L${x0 + (x1 - x0) * .2},${top} L${x0 + (x1 - x0) * .2},${top - 14} L${x0 + (x1 - x0) * .4},${top - 14} L${x0 + (x1 - x0) * .4},${top} L${x0 + (x1 - x0) * .6},${top} L${x0 + (x1 - x0) * .6},${top - 14} L${x0 + (x1 - x0) * .8},${top - 14} L${x0 + (x1 - x0) * .8},${top} L${x1},${top} L${x1},0 Z`;
+  let o = P(t(tower(-90, 90, -70)));
+  o += P(t(tower(-110, -50, -120))) + P(t(tower(50, 110, -120)));
+  o += P(t('M0,-150 L0,-210'), NF + ' stroke-width="4"') + P(t('M0,-210 L34,-200 L0,-188 Z')) + P(t(tower(-34, 34, -150)));
+  o += P(t('M-20,0 L-20,-30 C-20,-58 20,-58 20,-30 L20,0 Z')) + Ci(x - 80 * s, yb - 86 * s, 9 * s) + Ci(x + 80 * s, yb - 86 * s, 9 * s);
+  return o;
+}
+function bucket(x, yb, s) {
+  return P(T('M-34,-60 L34,-60 L26,0 L-26,0 Z', x, yb, s)) + P(T('M-34,-56 C-34,-110 34,-110 34,-56', x, yb, s), NF + ' stroke-width="4"') + P(T('M-31,-38 L31,-38', x, yb, s), NF + ' stroke-width="4"');
+}
+function pumpkin(x, yb, r, smile) {
+  const y = yb - r * .82;
+  let o = P(`M${f(x)},${f(y - r * .7)} C${f(x - 4)},${f(y - r * 1.05)} ${f(x + 8)},${f(y - r * 1.2)} ${f(x + r * .3)},${f(y - r * 1.18)} L${f(x + r * .32)},${f(y - r * .98)} C${f(x + 14)},${f(y - r)} ${f(x + 12)},${f(y - r * .8)} ${f(x + r * .14)},${f(y - r * .66)} Z`);
+  o += El(x - r * .55, y, r * .6, r * .8) + El(x + r * .55, y, r * .6, r * .8) + El(x, y, r * .55, r * .84);
+  o += leaf(x - r * .1, y - r * .78, r / 60, 200);
+  if (smile) o += Ci(x - r * .2, y - r * .1, r * .07, IF) + Ci(x + r * .2, y - r * .1, r * .07, IF) + P(`M${f(x - r * .22)},${f(y + r * .2)} Q${f(x)},${f(y + r * .4)} ${f(x + r * .22)},${f(y + r * .2)}`, NF + ' stroke-width="4"');
+  return o;
+}
+const MAPLE = 'M0,44 L6,22 C16,28 26,30 34,28 C30,20 28,14 30,8 C38,4 44,-2 48,-10 C40,-12 34,-14 30,-18 C34,-28 36,-36 36,-44 C26,-38 18,-36 12,-38 C10,-48 6,-56 0,-62 C-6,-56 -10,-48 -12,-38 C-18,-36 -26,-38 -36,-44 C-36,-36 -34,-28 -30,-18 C-34,-14 -40,-12 -48,-10 C-44,-2 -38,4 -30,8 C-28,14 -30,20 -34,28 C-26,30 -16,28 -6,22 Z';
+const mapleLeaf = (x, y, s, rot) => shapeT(MAPLE, x, y, s, rot) + P(T('M0,40 L0,60', x, y, s, rot), NF + ' stroke-width="5"');
+const OAK = 'M0,-46 C10,-40 14,-34 10,-26 C22,-28 26,-18 16,-10 C28,-8 30,4 18,10 C28,16 24,28 10,26 C10,36 4,40 0,44 C-4,40 -10,36 -10,26 C-24,28 -28,16 -18,10 C-30,4 -28,-8 -16,-10 C-26,-18 -22,-28 -10,-26 C-14,-34 -10,-40 0,-46 Z';
+const oakLeaf = (x, y, s, rot) => shapeT(OAK, x, y, s, rot) + P(T('M0,44 L0,60', x, y, s, rot), NF + ' stroke-width="5"');
+const acorn = (x, y, s) => shapeT('M-16,0 C-18,22 -6,34 0,38 C6,34 18,22 16,0 Z', x, y, s) + shapeT('M-20,2 C-22,-16 22,-16 20,2 Z', x, y, s) + P(T('M0,-12 L3,-22', x, y, s), NF + ' stroke-width="5"');
+function teacup(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  return El(x, yb - 4 * s, 46 * s, 11 * s) + P(t('M28,-46 C50,-50 52,-20 26,-18'), NF + ' stroke-width="7"') + P(t('M-34,-50 L34,-50 C32,-22 20,-8 0,-8 C-20,-8 -32,-22 -34,-50 Z')) + heart(x, yb - 30 * s, 9 * s);
+}
+function teapot(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  return P(t('M48,-60 C80,-70 86,-110 100,-118 L108,-112 C96,-96 90,-60 56,-34 Z')) + P(t('M-50,-90 C-96,-96 -96,-30 -54,-36'), NF + ' stroke-width="9"') +
+    P(t('M-58,-4 C-80,-30 -76,-86 -40,-100 L40,-100 C76,-86 80,-30 58,-4 Z')) + P(t('M-40,-100 C-36,-130 36,-130 40,-100 Z')) + Ci(x, yb - 132 * s, 10 * s) + P(t('M-66,-50 L66,-50'), NF + ' stroke-width="4"');
+}
+function cupcake(x, yb, s, candle) {
+  const t = d => T(d, x, yb, s);
+  let o = '';
+  if (candle) o += P(Rp(f(x - 8 * s), f(yb - 170 * s), f(x + 8 * s), f(yb - 118 * s))) + shapeT('M0,0 C-11,-8 -11,-20 0,-34 C11,-20 11,-8 0,0 Z', x, yb - 174 * s, s);
+  o += P(t('M-54,-60 L54,-60 L40,0 L-40,0 Z')) + P(t('M-22,-60 L-16,0 M22,-60 L16,0'), NF + ' stroke-width="4"');
+  o += P(t('M-64,-56 C-84,-60 -80,-92 -56,-92 C-62,-118 -30,-130 -14,-116 C-6,-140 30,-138 34,-114 C56,-124 80,-104 64,-86 C86,-80 82,-54 62,-56 Z'));
+  o += P(t('M-50,-80 C-20,-70 20,-70 52,-80'), NF + ' stroke-width="4"');
+  if (!candle) o += Ci(x, yb - 138 * s, 13 * s);
+  return o;
+}
+function lollipop(x, yb, h, r) {
+  const y = yb - h;
+  return P(Rp(f(x - 6), f(y), f(x + 6), f(yb))) + Ci(x, y, r) + Ci(x, y, r * .64) + Ci(x, y, r * .3);
+}
+function candyCane(x, yb, h) {
+  const top = yb - h;
+  let o = stem(`M${f(x)},${f(yb)} L${f(x)},${f(top + 30)} C${f(x)},${f(top - 12)} ${f(x + 60)},${f(top - 12)} ${f(x + 60)},${f(top + 22)}`, 30);
+  for (let y = yb - 30; y > top + 34; y -= 34) o += P(`M${f(x - 10)},${f(y + 8)} L${f(x + 10)},${f(y - 8)}`, NF + ' stroke-width="4"');
+  return o;
+}
+const gumdrop = (x, yb, r) => P(`M${f(x - r)},${f(yb)} C${f(x - r)},${f(yb - r * 1.5)} ${f(x + r)},${f(yb - r * 1.5)} ${f(x + r)},${f(yb)} Z`) + P(`M${f(x - r * .5)},${f(yb - r * .7)} Q${f(x - r * .4)},${f(yb - r * .95)} ${f(x - r * .1)},${f(yb - r * 1.05)}`, NF + ' stroke-width="4"');
+function wrappedCandy(x, y, s, rot) {
+  return shapeT('M-30,0 L-58,-20 L-54,0 L-58,20 Z', x, y, s, rot) + shapeT('M30,0 L58,-20 L54,0 L58,20 Z', x, y, s, rot) + El(x, y, 34 * s, 22 * s, rot);
+}
+function planet(x, y, r, ring) {
+  let o = '';
+  if (ring) o += El(x, y, r * 1.9, r * .56, -14) + El(x, y, r * 1.3, r * .24, -14);
+  o += Ci(x, y, r);
+  if (ring) {
+    const c = Math.cos(-14 * D2R), sn = Math.sin(-14 * D2R), pt = (px, py) => `${f(x + px * c - py * sn)},${f(y + px * sn + py * c)}`;
+    o += P(`M${pt(-r * 1.9, 0)} A${f(r * 1.9)},${f(r * .56)} -14 0 0 ${pt(r * 1.9, 0)} L${pt(r * 1.3, 0)} A${f(r * 1.3)},${f(r * .24)} -14 0 1 ${pt(-r * 1.3, 0)} Z`);
+  }
+  return o;
+}
+function rocket(x, y, s, rot) {
+  const t = d => T(d, x, y, s, rot);
+  return P(t('M-16,50 C-26,70 -10,84 0,100 C10,84 26,70 16,50 Z')) + P(t('M-26,10 L-50,54 L-24,44 Z')) + P(t('M26,10 L50,54 L24,44 Z')) +
+    P(t('M-26,50 L-26,-20 C-26,-56 -10,-76 0,-90 C10,-76 26,-56 26,-20 L26,50 Z')) + P(t('M-24,-40 C-14,-52 14,-52 24,-40'), NF + ' stroke-width="4"') +
+    Ci(x + 8 * Math.sin((rot || 0) * D2R) * s, y - 8 * Math.cos((rot || 0) * D2R) * s, 13 * s);
+}
+const ZED = 'M0,0 L44,0 L44,13 L18,39 L44,39 L44,52 L0,52 L0,39 L26,13 L0,13 Z';
+const zed = (x, y, s, rot) => shapeT(ZED, x, y, s, rot);
+function puppy(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  let o = P(t('M44,-62 C62,-74 70,-100 60,-118 C76,-108 80,-74 52,-50 Z'));
+  const LEG = (a, b) => P(t(`M${a},-40 L${a},-8 Q${a},2 ${(a + b) / 2},2 Q${b},2 ${b},-8 L${b},-40 Z`));
+  o += LEG(30, 50) + LEG(-36, -16);
+  o += El(x + 4 * s, yb - 56 * s, 58 * s, 30 * s) + El(x + 22 * s, yb - 62 * s, 18 * s, 13 * s, 10);
+  o += LEG(14, 36) + LEG(-52, -30);
+  o += P(t('M-74,-74 L-30,-84 L-26,-70 L-70,-60 Z')) + Ci(x - 48 * s, yb - 62 * s, 7 * s);
+  o += Ci(x - 54 * s, yb - 110 * s, 36 * s);
+  o += El(x - 84 * s, yb - 106 * s, 13 * s, 28 * s, 18) + El(x - 24 * s, yb - 106 * s, 13 * s, 28 * s, -18);
+  o += El(x - 56 * s, yb - 92 * s, 20 * s, 14 * s) + El(x - 56 * s, yb - 100 * s, 8 * s, 5.5 * s, 0, IF) + Ci(x - 68 * s, yb - 118 * s, 4.5 * s, IF) + Ci(x - 42 * s, yb - 118 * s, 4.5 * s, IF);
+  o += P(t('M-64,-88 Q-56,-80 -48,-88'), NF + ' stroke-width="3.5"');
+  return o;
+}
+function bunny(x, yb, s, flip) {
+  const k = flip ? -1 : 1, t = d => T(d.replace(/(-?\d*\.?\d+),/g, (m, a) => (+a * k) + ','), x, yb, s);
+  let o = El(x + 34 * s * k, yb - 26 * s, 14 * s, 14 * s);
+  o += El(x, yb - 44 * s, 42 * s, 44 * s) + El(x, yb - 40 * s, 24 * s, 28 * s);
+  o += El(x - 26 * s, yb - 5 * s, 22 * s, 10 * s) + El(x + 26 * s, yb - 5 * s, 22 * s, 10 * s);
+  o += El(x - 17 * s, yb - 144 * s, 13 * s, 38 * s, -10) + El(x + 17 * s, yb - 144 * s, 13 * s, 38 * s, 10);
+  o += El(x - 17 * s, yb - 140 * s, 6 * s, 26 * s, -10) + El(x + 17 * s, yb - 140 * s, 6 * s, 26 * s, 10);
+  o += Ci(x, yb - 98 * s, 34 * s);
+  o += Ci(x - 12 * s, yb - 102 * s, 4.5 * s, IF) + Ci(x + 12 * s, yb - 102 * s, 4.5 * s, IF) + heart(x, yb - 92 * s, 5 * s) + P(t('M-6,-84 Q0,-78 6,-84'), NF + ' stroke-width="3"');
+  return o;
+}
+const carrot = (x, y, s, rot) => P(T('M0,0 C-8,-18 -2,-30 0,-34 M0,0 C4,-20 14,-28 18,-30 M0,0 C-10,-14 -22,-20 -26,-20', x, y, s, rot), NF + ' stroke-width="5"') + shapeT('M-16,0 C-16,-6 16,-6 16,0 L2,66 C1,70 -1,70 -2,66 Z', x, y, s, rot) + P(T('M-11,18 L-2,18 M4,34 L10,34', x, y, s, rot), NF + ' stroke-width="3.5"');
+function dragon(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  let o = heart(x - 124 * s, yb - 122 * s, 24 * s, 180) + P(t('M-30,-26 C-96,-14 -138,-44 -134,-100 C-132,-114 -116,-116 -114,-100 C-114,-64 -88,-50 -30,-54 Z'));
+  o += P(t('M-10,-140 C-20,-200 -40,-250 -60,-276 C-92,-266 -128,-246 -154,-208 C-134,-204 -120,-194 -114,-180 C-102,-194 -84,-196 -76,-182 C-66,-196 -48,-196 -40,-178 C-30,-174 -20,-160 -10,-140 Z')) + P(t('M-60,-276 L-76,-182 M-60,-276 L-114,-180'), NF + ' stroke-width="4"');
+  [[-46, -146, -48], [-66, -104, -72], [-72, -62, -90], [-62, -24, -106]].forEach(([a, b, r]) => { o += shapeT('M-18,0 L0,-30 L18,0 Z', x + a * s, yb + b * s, s, r); });
+  o += P(t(cr([[-58, -6], [-78, -60], [-64, -126], [-24, -168], [18, -160], [46, -112], [56, -50], [44, -6]], true)));
+  o += El(x + 2 * s, yb - 78 * s, 34 * s, 58 * s) + P(t('M-28,-106 Q2,-96 32,-106 M-32,-74 Q2,-64 36,-74 M-30,-42 Q2,-32 34,-42'), NF + ' stroke-width="4"');
+  o += El(x - 36 * s, yb - 4 * s, 34 * s, 15 * s) + El(x + 34 * s, yb - 4 * s, 34 * s, 15 * s);
+  o += El(x + 46 * s, yb - 112 * s, 13 * s, 30 * s, -40);
+  o += shapeT('M-6,-226 L-14,-270 L14,-238 Z', x, yb, s) + shapeT('M22,-236 L24,-280 L44,-240 Z', x, yb, s);
+  o += P(t(cr([[-24, -214], [16, -248], [66, -238], [108, -214], [112, -186], [84, -170], [30, -164], [-10, -178]], true)));
+  o += Ci(x + 40 * s, yb - 214 * s, 14 * s) + Ci(x + 44 * s, yb - 212 * s, 7 * s, IF) + Ci(x + 98 * s, yb - 206 * s, 3.5 * s, IF);
+  o += P(t('M58,-184 Q78,-170 98,-184'), NF + ' stroke-width="4"') + Ci(x + 18 * s, yb - 196 * s, 8 * s);
+  return o;
+}
+function hotAirBalloon(x, y, R) {
+  const t = d => T(d, x, y, R / 100);
+  return P(t('M0,-100 C78,-100 112,-40 90,10 C76,44 46,70 34,96 L-34,96 C-46,70 -76,44 -90,10 C-112,-40 -78,-100 0,-100 Z')) +
+    P(t('M0,-100 C-30,-70 -30,40 -14,96 M0,-100 C30,-70 30,40 14,96 M0,-100 C-70,-80 -80,20 -50,72 M0,-100 C70,-80 80,20 50,72'), NF + ' stroke-width="4"') +
+    P(t('M-96,-8 C-40,10 40,10 96,-8'), NF + ' stroke-width="4"') + P(Rp(f(x - 36 * R / 100), f(y + 94 * R / 100), f(x + 36 * R / 100), f(y + 106 * R / 100)));
+}
+function mushroomHouse(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  return P(t('M-50,0 C-56,-50 -50,-90 -44,-110 L44,-110 C50,-90 56,-50 50,0 Z')) + P(t('M0,0 L0,-40 C0,-66 36,-66 36,-40 L36,0 Z')) + Ci(x + 28 * s, yb - 22 * s, 3.5 * s, IF) + Ci(x - 26 * s, yb - 56 * s, 11 * s) +
+    P(t('M-110,-100 C-110,-220 110,-220 110,-100 C80,-86 -80,-86 -110,-100 Z')) +
+    [[-52, -150, 16], [26, -172, 14], [66, -136, 11], [-8, -130, 10], [-84, -124, 9]].map(([a, b, r]) => Ci(x + a * s, yb + b * s, r * s)).join('');
+}
+function pillow(x, y, w, h, rot) {
+  const a = w / 2, b = h / 2;
+  return P(T(cr([[-a - 4, -b - 3], [0, -b + 2], [a + 4, -b - 3], [a - 1, 0], [a + 4, b + 3], [0, b - 2], [-a - 4, b + 3], [-a + 1, 0]], true), x, y, 1, rot)) + Ci(x, y, 5, IF);
+}
+function lights(x0, x1, y, sag, n) {
+  let o = P(`M${x0},${y} Q${(x0 + x1) / 2},${y + sag * 2} ${x1},${y}`, NF + ' stroke-width="4"');
+  for (let i = 1; i < n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, py = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y; o += P(Rp(f(px - 6), f(py), f(px + 6), f(py + 10))) + El(px, py + 26, 11, 16); }
+  return o;
+}
+function swingTree(x, yb, s) {
+  const t = d => T(d, x, yb, s);
+  return P(t('M-30,0 C-20,-120 -24,-320 -20,-470 L20,-470 C26,-320 28,-120 36,0 Z')) + P(t('M0,-466 C100,-500 260,-500 410,-486 L410,-462 C260,-474 100,-474 10,-436 Z')) +
+    P(T('M-170,-480 C-230,-500 -220,-590 -160,-590 C-170,-660 -60,-690 -30,-630 C10,-690 120,-670 110,-600 C170,-600 180,-520 120,-500 C80,-460 -120,-460 -170,-480 Z', x - 20 * s, yb + 40 * s, .85 * s)) +
+    [[-20, -470], [62, -462], [98, -410], [4, -394]].map(([a, b]) => Ci(x + a * s, yb + b * s, 12 * s)).join('');
+}
+/* a big pattern page: radial spokes, clipped to a shape */
+function rays(id, clipD, cx, cy, angles, L) {
+  const d = angles.map(g => `M${f(cx)},${f(cy)} L${f(cx + Math.cos(g * D2R) * L)},${f(cy + Math.sin(g * D2R) * L)}`).join(' ');
+  return `<clipPath id="${id}"><path d="${clipD}"/></clipPath><g clip-path="url(#${id})">${P(d, NF + ' stroke-width="5"')}</g>`;
+}
+const spokes = (id, clipD, cx, cy, n, rot, L) => rays(id, clipD, cx, cy, Array.from({ length: n }, (v, i) => rot + i * 360 / n), L);
 
 const PAGES = [
   { id: 'unicorns', name: 'Unicorns', say: 'Two unicorns!', art: () =>
@@ -492,7 +699,147 @@ const PAGES = [
       hill('M-10,560 C120,520 240,540 300,560 C380,540 480,520 610,550 L610,610 L-10,610 Z') +
       rainbow(300, 570, 290, 22, 5) + cloud(60, 548, 1.25, true) + cloud(540, 548, 1.25) +
       ponyAt(LOOK.bridge, 304, 286, 1.1, { pose: 'walk', frame: 1, lw: 4.2 }) },
+
+  /* ---- the newer pages (free ones first, then the rest earned by pictures or gems) */
+  { id: 'icecream', name: 'Ice Cream', say: 'Ice cream for a pony!', art: () =>
+      Ci(104, 220, 52) + P('M52,220 L156,220 M104,168 L104,272', NF + ' stroke-width="5"') + heart(250, 200, 18, -12) + spark(560, 196, 12) +
+      P('M-10,500 L610,500 L610,610 L-10,610 Z') + P('M120,500 L90,610 M260,500 L250,610 M400,500 L420,610', NF + ' stroke-width="4"') +
+      cone(390, 326, .86, 2) + cone(476, 318, .96, 3) + cone(556, 330, .8, 1) +
+      P(Rp(330, 380, 620, 620)) + P(Rp(316, 364, 620, 388)) + heart(420, 470, 28) + heart(530, 470, 28) +
+      awning(-10, 610, 40, 8, 54) +
+      ponyAt(LOOK.scoop, 172, 564, 1.42) },
+  { id: 'ballet', name: 'Ballet', say: 'A pony ballerina!', art: () =>
+      P('M-10,480 L610,480 L610,610 L-10,610 Z') + P('M-10,530 L610,530', NF + ' stroke-width="4"') + El(300, 500, 190, 22) +
+      P('M-10,-10 L150,-10 C120,120 96,250 112,330 C120,400 140,450 150,500 C90,510 40,506 -10,500 Z') + P('M50,-10 C40,150 40,300 60,500 M100,-10 C80,150 70,320 100,500', NF + ' stroke-width="4"') +
+      P('M610,-10 L450,-10 C480,120 504,250 488,330 C480,400 460,450 450,500 C510,510 560,506 610,500 Z') + P('M550,-10 C560,150 560,300 540,500 M500,-10 C520,150 530,320 500,500', NF + ' stroke-width="4"') +
+      P('M-10,-10 L610,-10 L610,40 C570,80 530,80 490,40 C450,80 410,80 370,40 C330,80 270,80 230,40 C190,80 150,80 110,40 C70,80 30,80 -10,40 Z') +
+      star(206, 150, 18) + star(398, 130, 14, 12) + spark(300, 110, 13) +
+      P('M190,236 L190,196 L214,190 L214,230', NF + ' stroke-width="4"') + El(182, 238, 11, 8, -20) + El(206, 232, 11, 8, -20) +
+      heart(248, 112, 12, -12) +
+      ponyAt(LOOK.dance, 300, 486, 1.45, { pose: 'jump', frame: 3, extra: w => TUTU(w) }) +
+      flower(160, 560, 22) + flower(450, 566, 20, 6) + flower(520, 552, 16) },
+  { id: 'beach', name: 'Beach', say: 'A day at the beach!', art: () =>
+      sun(90, 92, 36) + cloud(300, 80, .7) + cloud(500, 130, .75, true) +
+      P('M-10,300 C60,286 120,314 190,300 C260,286 320,314 390,300 C460,286 520,314 610,300 L610,430 L-10,430 Z') + P('M40,350 Q70,336 100,350 M220,370 Q250,356 280,370 M460,350 Q490,336 520,350', NF + ' stroke-width="4"') +
+      P('M420,296 L500,296 L486,316 L432,316 Z') + P('M460,292 L460,214 L500,286 Z') + P('M456,292 L456,226 L428,286 Z') +
+      P('M-10,420 C150,404 450,430 610,410 L610,610 L-10,610 Z') +
+      umbrella(486, 500, .8) + ponyAt(LOOK.beach, 172, 556, 1.4) +
+      sandcastle(410, 586, .7) + bucket(552, 596, .72) + starfish(64, 566, 28, 8) + shell(236, 580, .85) },
+  { id: 'puppy', name: 'Puppy', say: 'A pony and a puppy!', art: () =>
+      sun(520, 88, 34) + cloud(130, 84, .8, true) + cloud(320, 120, .6) +
+      hill('M-10,420 C110,350 250,360 340,420 Z') + hill('M300,420 C420,350 540,346 610,380 L610,430 Z') +
+      GROUND(450) + ponyAt(LOOK.pup, 196, 492, 1.28) + puppy(456, 562, 1.32) +
+      heart(330, 250, 22) + heart(362, 208, 11, 14) +
+      Ci(322, 568, 24) + P('M300,562 Q322,574 344,562', NF + ' stroke-width="4"') +
+      stemFlower(40, 590, 40, 18) + tulip(560, 600, 56) + grass(250, 590) + grass(560, 470) },
+  { id: 'bunnies', name: 'Bunnies', say: 'Bunnies in the garden!', art: () =>
+      sun(88, 88, 34) + cloud(300, 80, .7, true) + cloud(510, 120, .7) +
+      fence(-10, 620, 340, 450) + GROUND(440) +
+      ponyAt(LOOK.bunny, 304, 522, 1.46) +
+      bunny(84, 574, 1.1) + bunny(520, 580, 1.0, true) + carrot(196, 528, .85, -12) + carrot(424, 536, .85, 12) +
+      tulip(40, 420, 60) + tulip(560, 420, 56) + grass(300, 590) + butterfly(150, 230, .8, -12) },
+  { id: 'hotair', name: 'Hot Air Balloon', say: 'Up, up in a balloon!', art: () =>
+      cloud(90, 110, .8, true) + cloud(520, 220, .75) + sun(520, 70, 26, true) + P('M70,300 q12,-12 24,0 q12,-12 24,0 M450,380 q10,-10 20,0 q10,-10 20,0', NF + ' stroke-width="4"') +
+      hill('M-10,560 C100,520 200,530 300,560 C400,530 500,520 610,550 L610,610 L-10,610 Z') + cloud(150, 520, .8) + cloud(470, 560, .9) +
+      hotAirBalloon(300, 148, 130) + P('M256,286 L218,440 M344,286 L382,440 M286,288 L274,440 M314,288 L326,440', NF + ' stroke-width="4"') +
+      ponyAt(LOOK.air, 304, 508, 1.06) +
+      P('M210,440 L390,440 L376,546 L224,546 Z') + P(Rp(198, 428, 402, 452)) + P('M218,496 L382,496', NF + ' stroke-width="4"') },
+  { id: 'candy', name: 'Candy Land', say: 'A candy land!', art: () =>
+      rainbow(300, 400, 250, 20, 4) + wrappedCandy(90, 70, .8, -20) + wrappedCandy(510, 64, .7, 15) +
+      hill('M-10,420 C100,370 220,380 300,430 Z') + hill('M280,430 C380,370 520,370 610,400 L610,440 Z') +
+      GROUND(450) + lollipop(70, 540, 230, 56) + lollipop(536, 530, 200, 50) +
+      gumdrop(190, 452, 30) + gumdrop(486, 470, 26) +
+      ponyAt(LOOK.candy, 300, 548, 1.48) +
+      candyCane(118, 596, 150) + gumdrop(250, 586, 28) + wrappedCandy(430, 560, .8, 15) + gumdrop(556, 586, 30) },
+  { id: 'bigheart', name: 'Big Heart', say: 'A big heart!', art: () => {
+      const H = T(HEART, 300, 300, 300), H2 = T(HEART, 300, 306, 196);
+      return heart(56, 56, 20, -15) + heart(544, 56, 20, 15) + spark(300, 56, 16) + star(60, 540, 16) + star(540, 540, 16) +
+        P(H) + rays('bhc', H, 300, 330, [8, 48, 90, 132, 172, 214, 326], 420) + P(H2) + rays('bhc2', H2, 300, 330, [30, 90, 150, 218, 322], 300) +
+        P(T(HEART, 300, 318, 100)) + face(300, 300, 1.5);
+    } },
+  { id: 'kites', name: 'Kites', say: 'Kites in the sky!', lock: { pics: 1 }, art: () =>
+      cloud(400, 62, .62, true) + spark(560, 70, 12) +
+      kite(96, 124, 1.0, -18, 1) + kite(500, 200, 1.1, 14, 1) + kite(262, 110, .72, 4, 0) +
+      P('M118,192 C180,270 250,300 300,340 M481,287 C440,330 380,350 330,380 M264,162 C270,230 290,280 300,330', NF + ' stroke-width="3"') +
+      hill('M-10,470 C120,430 220,440 320,480 C420,440 520,430 610,460 L610,610 L-10,610 Z') +
+      ponyAt(LOOK.kite, 290, 500, 1.5, { pose: 'fly', frame: 2 }) +
+      stemFlower(60, 590, 50, 20) + tulip(170, 610, 50) + stemFlower(470, 600, 56, 22, 6) + tulip(560, 600, 60) },
+  { id: 'pumpkins', name: 'Pumpkins', say: 'A pumpkin patch!', lock: { pics: 5 }, art: () =>
+      sun(510, 86, 34) + cloud(140, 86, .8, true) +
+      hill('M-10,400 C110,340 260,352 360,410 Z') + hill('M300,410 C400,350 520,340 610,372 L610,420 Z') +
+      fence(-10, 620, 350, 460) + GROUND(446) +
+      ponyAt(LOOK.fall, 300, 530, 1.48) +
+      pumpkin(92, 590, 72, 1) + pumpkin(500, 596, 80) + pumpkin(560, 470, 34) + pumpkin(40, 466, 30) +
+      mapleLeaf(360, 190, .7, 20) + oakLeaf(150, 230, .7, -25) + mapleLeaf(470, 270, .6, -15) },
+  { id: 'swing', name: 'Swing', say: 'Swing up high!', lock: { pics: 7 }, art: () =>
+      cloud(520, 64, .7, true) + cloud(320, 40, .5) +
+      hill('M-10,530 C150,500 450,504 610,530 L610,610 L-10,610 Z') +
+      swingTree(70, 596, 1) +
+      P('M252,122 L238,470 M436,118 L444,470', NF + ' stroke-width="6"') +
+      ponyAt(LOOK.swing, 340, 468, 1.3) + P(Rp(208, 466, 474, 490)) +
+      butterfly(540, 300, .8, 15) + stemFlower(520, 610, 50, 20) + tulip(580, 610, 56) + stemFlower(250, 610, 40, 18, 6) + grass(350, 590) },
+  { id: 'autumn', name: 'Fall Leaves', say: 'Falling leaves!', lock: { pics: 8 }, art: () =>
+      sun(520, 70, 28, true) + tree(84, 500, 1.4) + tree(536, 470, 1.15) +
+      mapleLeaf(250, 110, 1.1, 20) + oakLeaf(380, 70, 1.0, -30) + mapleLeaf(400, 210, .9, -20) + oakLeaf(220, 250, .9, 40) +
+      GROUND(470) + ponyAt(LOOK.fall, 300, 530, 1.45) +
+      hill('M400,610 C410,550 450,530 510,536 C560,530 600,550 610,570 L610,610 Z') + mapleLeaf(470, 566, .8, -10) + oakLeaf(560, 566, .8, 30) +
+      acorn(60, 548, 1.2) + acorn(140, 576, 1) },
+  { id: 'fairy', name: 'Fairy Forest', say: 'A fairy forest!', lock: { pics: 9 }, art: () =>
+      tree(520, 450, 1.3) + pine(330, 440, 210) + spark(80, 60, 14) + spark(400, 40, 11) + spark(250, 130, 10) + Ci(170, 90, 7) + Ci(450, 120, 6) +
+      GROUND(440) + mushroomHouse(150, 556, 1.2) +
+      El(250, 586, 30, 13) + El(300, 548, 24, 11) +
+      ponyAt(LOOK.fairy, 430, 548, 1.3) +
+      mushroom(560, 606, 1.1) + mushroom(36, 606, .9) + mushroom(296, 470, .7) +
+      butterfly(120, 200, .8, -14) + spark(570, 300, 10) + Ci(250, 260, 7) },
+  { id: 'teaparty', name: 'Tea Party', say: 'A royal tea party!', lock: { pics: 10 }, art: () =>
+      bunting(36, 50) + P(Rp(50, 136, 190, 276)) + P('M120,136 L120,276 M50,206 L190,206', NF + ' stroke-width="4"') + heart(500, 200, 22) + spark(440, 150, 11) +
+      P('M-10,500 L610,500 L610,610 L-10,610 Z') +
+      ponyAt(LOOK.tea, 286, 484, 1.45) +
+      P('M90,560 L90,610 M510,560 L510,610', NF + ' stroke-width="10"') +
+      P('M40,440 L560,440 L572,550 C548,570 528,550 504,566 C478,580 458,558 434,570 C408,582 388,560 364,572 C338,584 318,562 294,572 C270,584 248,562 224,570 C198,580 178,558 154,568 C128,580 108,560 84,570 C66,576 46,566 28,550 Z') +
+      teapot(128, 444, .8) + teacup(290, 444, .86) + cupcake(516, 444, .6) },
+  { id: 'birthday', name: 'Birthday', say: 'Happy birthday, pony!', lock: { pics: 12 }, art: () =>
+      bunting(36, 50) + balloon(70, 190, 34, 100, 330) + balloon(140, 150, 28, 100, 330) + star(330, 160, 13) + spark(250, 200, 10) + star(560, 180, 10) +
+      P('M-10,520 L610,520 L610,610 L-10,610 Z') +
+      ponyAt(LOOK.bday, 196, 548, 1.42, { extra: w => PARTYHAT(w) }) +
+      cupcake(466, 548, 1.42, 1) + present(330, 586, 64, 44) + present(560, 586, 44, 34) },
+  { id: 'pajama', name: 'Pajama Party', say: 'A pajama party!', lock: { pics: 14 }, art: () =>
+      lights(-10, 610, 40, 30, 8) + P(Rp(220, 120, 380, 270)) + P('M300,120 L300,270 M220,195 L380,195', NF + ' stroke-width="4"') + moon(258, 154, 24) + star(342, 234, 13) + star(342, 156, 9) +
+      P('M-10,470 L610,470 L610,610 L-10,610 Z') + pillow(300, 486, 84, 44, -6) +
+      ponyAt(LOOK.pj, 158, 560, 1.34) + ponyAt(LOOK.pj2, 444, 562, 1.3, { flip: 1 }) +
+      [[-28, -8], [-8, -18], [14, -16], [30, -6], [2, -32]].map(([a, b]) => Ci(300 + a, 560 + b, 14)).join('') + P('M248,556 L352,556 C346,600 254,600 248,556 Z') + heart(300, 576, 10) },
+  { id: 'waterfall', name: 'Waterfall', say: 'A rainbow waterfall!', lock: { gems: 6 }, art: () =>
+      rainbow(300, 240, 230, 20, 5) + cloud(70, 240, .9, true) + cloud(530, 240, .9) +
+      P('M196,170 L404,170 L404,470 L196,470 Z') + P('M238,170 C230,260 246,380 238,470 M280,170 C272,260 288,380 280,470 M320,170 C312,260 328,380 320,470 M362,170 C354,260 370,380 362,470', NF + ' stroke-width="4"') +
+      P('M-10,300 C40,280 120,270 200,170 C210,260 200,380 220,470 L-10,470 Z') + P('M610,300 C560,280 480,270 400,170 C390,260 400,380 380,470 L610,470 Z') +
+      GROUND(520) + El(330, 500, 210, 44) + bubble(260, 482, 13) + bubble(400, 488, 12) + bubble(330, 470, 10) +
+      ponyAt(LOOK.falls, 140, 586, 1.18) + stemFlower(500, 606, 50, 20) + tulip(570, 606, 54) + rock(410, 588, 80, 40) },
+  { id: 'dragon', name: 'Dragon', say: 'A friendly dragon!', lock: { gems: 9 }, art: () =>
+      sun(300, 70, 30) + cloud(480, 90, .7) +
+      hill('M-10,300 L90,180 L170,280 L260,170 L360,300 Z') + hill('M300,300 L430,190 L520,280 L560,220 L610,260 L610,320 Z') +
+      GROUND(470) + dragon(176, 540, 1.02) +
+      ponyAt(LOOK.drag, 456, 562, 1.3, { flip: 1 }) +
+      heart(300, 300, 22) + heart(330, 250, 11, 14) +
+      stemFlower(30, 600, 40, 18) + tulip(330, 610, 50) + stemFlower(580, 600, 40, 18, 6) },
+  { id: 'space', name: 'Space', say: 'A unicorn in space!', lock: { gems: 11 }, art: () =>
+      planet(482, 118, 52, 1) + planet(90, 500, 64) + Ci(70, 470, 14) + Ci(116, 530, 11) + Ci(90, 556, 7) + Ci(548, 520, 34) + Ci(538, 510, 9) + Ci(560, 536, 6) +
+      rocket(110, 160, .8, 30) + star(300, 60, 14) + star(560, 300, 12) + star(240, 560, 12) + star(420, 560, 10) + spark(200, 240, 10) + spark(560, 420, 9) + spark(340, 470, 8) +
+      ponyAt(LOOK.space, 290, 510, 1.5, { pose: 'fly', frame: 3 }) },
+  { id: 'sleepy', name: 'Sleepy', say: 'Sleepy unicorn. Shh!', lock: { gems: 13 }, art: () =>
+      moon(110, 110, 60) + star(300, 60, 14) + star(560, 280, 12) + star(40, 300, 11) + spark(230, 150, 10) + spark(560, 420, 9) +
+      zed(392, 200, .85, -8) + zed(446, 118, 1.05, -8) + zed(512, 30, 1.2, -8) +
+      ponyAt(LOOK.sleep, 296, 510, 1.42, { frame: 7 }) +
+      P(T(CLOUD, 300, 530, 2.8)) + cloud(80, 560, .9) + cloud(530, 570, .8) },
+  { id: 'bigstar', name: 'Big Star', say: 'A big star!', lock: { gems: 16 }, art: () => {
+      const S = starD(300, 326, 288, 158), S2 = starD(300, 326, 168, 92);
+      return heart(56, 556, 20) + heart(544, 556, 20) + spark(60, 66, 16) + spark(540, 66, 16) + Ci(150, 60, 9) + Ci(450, 60, 9) +
+        P(S) + rays('bsc', S, 300, 326, [-54, 18, 90, 162, 234], 420) + P(S2) + rays('bsc2', S2, 300, 326, [-54, 18, 90, 162, 234], 300) +
+        Ci(300, 326, 62) + face(300, 322, 1.5);
+    } },
 ];
+/* free pages first, then by what opens them: pictures, then gems (sort is stable) */
+const lockRank = pg => !pg.lock ? 0 : pg.lock.pics ? 1000 + pg.lock.pics : 2000 + pg.lock.gems;
+PAGES.sort((a, b) => lockRank(a) - lockRank(b));
 const PAGE = {}; PAGES.forEach(p => { PAGE[p.id] = p; });
 /* the stable pony as a page */
 function myPonyArt(p) {
@@ -574,9 +921,9 @@ const CSS = `
 .cb-big .im img, .cb-big .im svg { width: 100%; height: 100%; object-fit: cover; }
 .cb-big .n { min-width: 46px; height: 46px; border-radius: 23px; background: #fff; display: grid; place-items: center; font-size: 24px; margin-left: auto; padding: 0 10px; box-shadow: 0 3px 0 #0000000d; }
 .cb-big:active { transform: scale(.94); }
-.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44vw), 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto; }
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 40vw), 1fr)); gap: clamp(10px, 2.4vw, 16px); max-width: 1100px; margin: 0 auto; }
 .cb-tile { position: relative; border-radius: 28px; background: #fff; box-shadow: var(--shadow); padding: 10px 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  animation: cbIn .6s var(--bounce) both, cbBob 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 45ms), calc(var(--i) * -0.41s); }
+  animation: cbIn .6s var(--bounce) both, cbBob 2.6s ease-in-out infinite alternate; animation-delay: calc(min(var(--i), 16) * 45ms), calc(var(--i) * -0.41s); }
 .cb-tile img { width: 100%; aspect-ratio: 1; border-radius: 18px; display: block; background: #fff; }
 .cb-tile .lbl { font-size: clamp(17px, 2.2vw, 22px); line-height: 1.1; text-align: center; min-height: 1.1em; }
 .cb-tile.lk img { filter: grayscale(.2) opacity(.55); }
