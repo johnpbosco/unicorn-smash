@@ -248,6 +248,14 @@ function norm(p) {
   if (!Array.isArray(o.acc)) o.acc = [];
   return o;
 }
+/* the tip for what a pony can turn into: horn = unicorn, wings = pegasus, both = alicorn */
+const kindTip = p => {
+  const k = kindOf(p);
+  if (k === 'Pony') return { kind: k, short: 'Add a horn or wings!', say: 'Tip! Add a horn to make a unicorn. Add wings to make a pegasus. Add both to make an alicorn!', add: ['horn', 'wings'] };
+  if (k === 'Unicorn') return { kind: k, short: 'Add wings!', say: 'Tip! Add wings to make an alicorn! An alicorn has a horn and wings!', add: ['wings'] };
+  if (k === 'Pegasus') return { kind: k, short: 'Add a horn!', say: 'Tip! Add a horn to make an alicorn! An alicorn has a horn and wings!', add: ['horn'] };
+  return { kind: k, short: 'Horn and wings!', say: 'She has a horn and wings! She is an alicorn!', add: [] };
+};
 const kindOf = p => { const h = p.horn && p.horn !== 'none', w = p.wings && p.wings !== 'none'; return h && w ? 'Alicorn' : h ? 'Unicorn' : w ? 'Pegasus' : 'Pony'; };
 function randomPony(opts) {
   opts = opts || {}; const R = opts.rand || Math.random; const pick = a => a[Math.floor(R() * a.length)];
@@ -651,7 +659,7 @@ function sprites(pony, o) {
 function preload(pony, poses, size) { return Promise.all((poses || Object.keys(FRAMES)).map(p => sprites(pony, { pose: p, size }))); }
 
 US.pony = {
-  svg, canvas, sprites, preload, FRAMES, norm, kind: kindOf, random: randomPony, DEFAULT,
+  svg, canvas, sprites, preload, FRAMES, norm, kind: kindOf, kindTip, random: randomPony, DEFAULT,
   /* geometry for game modules: fractions of the sprite size */
   ANCHOR: { feetX: .5, feetY: 242 / 256, hornX: (128 + (200 - 122) * .9) / 256, hornY: (242 + (16 - 228) * .9) / 256, left: .18, right: .87, top: .2 },
   clearCache: () => CACHE.clear(),

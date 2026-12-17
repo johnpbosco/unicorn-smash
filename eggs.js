@@ -176,8 +176,9 @@ function hatch(it) {
       if (rarity === 'legendary') { setTimeout(() => US.celebrate('huge', { colors: cols }), 1300); setTimeout(() => US.sfx('sparkle'), 2200); }
       const pw = US.powers.get(pony.power);
       const wow = { common: 'Yay!', rare: 'Wow! A Rare pony!', epic: 'Amazing! An Epic pony!', legendary: 'WOW WOW WOW! A LEGENDARY pony!' }[rarity];
-      US.say(`${wow} Meet ${pony.name}! Her magic is ${pw.name}!`);
-      $('.info', ov).innerHTML = `${RAR.badge(rarity)}<div class="nm">${esc(pony.name)}</div><div class="row"><button class="btn big" id="hPlay" data-say="Play with me!">${US.icon('heart')} Play</button><button class="btn big alt" id="hOk" data-say="Yay!">${US.icon('check')} Yay!</button></div>`;
+      const kt = US.pony.kindTip(pony), kn = kt.kind === 'Pony' ? 'a pony' : kt.kind === 'Alicorn' ? 'an alicorn' : 'a ' + kt.kind.toLowerCase();
+      US.say(`${wow} Meet ${pony.name}! She is ${kn}! Her magic is ${pw.name}!`);
+      $('.info', ov).innerHTML = `${RAR.badge(rarity)}<div class="nm">${esc(pony.name)}</div><div style="margin:2px 0 10px">${US.kindTipHTML ? US.kindTipHTML(pony) : ''}</div><div class="row"><button class="btn big" id="hPlay" data-say="Play with me!">${US.icon('heart')} Play</button><button class="btn big alt" id="hOk" data-say="Yay!">${US.icon('check')} Yay!</button></div>`;
       $('#hPlay', ov).onclick = () => { US.stable.setActive(added.id); close(); US.show('home'); };
       $('#hOk', ov).onclick = () => close();
     }, 380);

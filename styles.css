@@ -255,3 +255,12 @@ h1.logo .s1 { left: -2%; top: 8%; } h1.logo .s2 { right: -4%; top: 38%; animatio
 @keyframes logoFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 @keyframes twinkle { 0%,100% { transform: scale(.5) rotate(0deg); opacity: .4; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
 @media (max-width: 640px) { #sayBubble { top: calc(max(10px, env(safe-area-inset-top)) + 74px); max-width: 82vw; } }
+
+/* the "add wings or a horn" tip chip, in the stable and after a hatch */
+.kindtip { display:inline-flex; align-items:center; gap:8px; border:0; cursor:pointer; font:inherit; font-size:18px; font-weight:800;
+  color:#7a3fd1; background:linear-gradient(135deg,#fff6c9,#ffe3f4); border-radius:999px; padding:8px 16px 8px 10px;
+  box-shadow:0 3px 0 #e7c3ef, 0 6px 16px rgba(164,107,255,.18); animation: tipGlow 2.4s ease-in-out infinite; }
+.kindtip .ki { display:inline-flex; gap:2px; }
+.kindtip .ki svg { width:28px; height:28px; }
+.kindtip .kk { font-size:13px; font-weight:700; color:#a46bff; text-transform:uppercase; letter-spacing:.06em; margin-right:2px; }
+@keyframes tipGlow { 0%,100% { transform:none; } 50% { transform:translateY(-2px) scale(1.03); } }

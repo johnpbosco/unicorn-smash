@@ -145,6 +145,14 @@ function tapActor(a) {
   US.ponyHello(a.p);
   showCard(a.p);
 }
+const TIPI = {
+  horn: '<svg viewBox="0 0 40 40"><path d="M14 36L28 4l2 33z" fill="#fff4b8" stroke="#d9a21a" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 30l11-3M19 23l9-3M22 16l7-2" stroke="#d9a21a" stroke-width="2"/></svg>',
+  wings: '<svg viewBox="0 0 40 40"><path d="M34 30C33 16 24 6 6 6Q2 10 8 12Q2 16 10 17Q5 22 13 22Q10 28 18 27Q18 32 34 30z" fill="#fff" stroke="#8f6bff" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+};
+US.kindTipHTML = (p, id) => {
+  const t = US.pony.kindTip(p), ic = (t.add.length ? t.add : ['horn', 'wings']).map(k => TIPI[k]).join('');
+  return `<button class="kindtip"${id ? ` id="${id}"` : ''} data-say="${t.say}"><span class="ki">${ic}</span><span class="kk">${t.kind}</span>${t.short}</button>`;
+};
 function showCard(p) {
   const ui = $('#stUI'); if (!ui) return;
   const pw = US.powers.get(p.power), isActive = p.id === US.state.active;
@@ -152,15 +160,20 @@ function showCard(p) {
     <div class="who"><b>${esc(p.name)}</b><span class="pw">${US.emblem(p.power, 30)} ${esc(pw.name)}</span>${RAR.badge(p.rarity || 'common')}</div>
     <button class="btn${isActive ? ' white' : ''}" id="cPick" data-say="${isActive ? 'This is your pony!' : 'Pick me!'}">${US.icon('heart')} ${isActive ? 'My pony' : 'Pick me'}</button>
     <button class="btn alt" id="cDress" data-say="Dress up!">${US.icon('pencil')} Dress up</button>
+    ${US.kindTipHTML(p, 'cTip')}
     <button class="round" id="cX" data-say="Close" aria-label="Close">${US.icon('close')}</button></div>`;
   $('#cPick').onclick = () => { if (US.state.active !== p.id) { US.stable.setActive(p.id); US.sfx('chime'); US.say(`Yay! ${p.name} will play with you!`); US.burst($('#cPick')); placeActors(US.views.stable.el); showCard(p); } };
   $('#cDress').onclick = () => US.show('make', { edit: p.id });
+  // the tip speaks itself (data-say); for a pony that can still change, it also opens Dress Up
+  $('#cTip').onclick = () => { if (US.pony.kindTip(p).add.length) setTimeout(() => US.show('make', { edit: p.id }), 2600); };
   $('#cX').onclick = () => { ui.innerHTML = ''; selected = null; };
 }
 
 US.addView({
   id: 'stable', label: 'Stable',
-  say: () => { const n = US.state.ponies.length; return n ? `Welcome to your stable! You have ${n} ${n === 1 ? 'pony' : 'ponies'}. Tap a pony to say hi!` : 'Your stable is empty. Make a pony!'; },
+  say: () => { const n = US.state.ponies.length; if (!n) return 'Your stable is empty. Make a pony!';
+    const tip = (US.state.stats.stableVisits = (US.state.stats.stableVisits || 0) + 1) % 3 === 1 ? ' Tip! Add a horn or wings in Dress Up!' : '';
+    return `Welcome to your stable! You have ${n} ${n === 1 ? 'pony' : 'ponies'}. Tap a pony to say hi!${tip}`; },
   html: sceneHTML,
   onShow: el => {
     selected = null;
