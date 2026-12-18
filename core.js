@@ -239,10 +239,14 @@ US.music = {
   track: { title: 'Carefree', artist: 'Kevin MacLeod', url: 'https://incompetech.com', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
 };
 /* iPad: audio and speech only start inside a tap */
+/* and with Silent Mode on, iPadOS mutes Web Audio (every sound effect) unless the page says it is real playback */
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
 let unlocked = false;
+/* an AudioContext can come back 'interrupted' or 'suspended' after the iPad sleeps or switches apps */
+document.addEventListener('pointerdown', () => { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }, { capture: true });
 function firstTap() {
   if (unlocked) return; unlocked = true;
-  const ac = audio(); if (ac && ac.state === 'suspended') ac.resume();
+  const ac = audio(); if (ac && ac.state !== 'running') ac.resume();
   startMusic();
   US.emit('firsttap');
 }
