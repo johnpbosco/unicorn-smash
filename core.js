@@ -88,7 +88,15 @@ function pickVoice() {
 }
 if (synth) { VOICE = pickVoice(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = () => { VOICE = pickVoice(); }; }
 US.spoken = []; // the last lines, for tests and the grown-up corner
-let sayTimer = 0;
+let sayTimer = 0, VOICE_OK = false, VOICE_BAD = false, speakT = 0;
+/* iPad: speech stays blocked for the whole visit unless the FIRST utterance starts inside a tap.
+   Most lines here are said a moment after the tap (setTimeout), so prime it with a silent one. */
+function primeSpeech() {
+  if (!synth || VOICE_OK) return;
+  try { synth.resume(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.onstart = () => { VOICE_OK = true; }; synth.speak(u); } catch (e) {}
+}
+document.addEventListener('pointerdown', primeSpeech, { capture: true });
+document.addEventListener('touchend', primeSpeech, { capture: true });
 US.say = (text, o) => {
   o = o || {};
   if (!text) return;
@@ -97,14 +105,19 @@ US.say = (text, o) => {
   US.emit('say', text);
   if (!S.settings.voice || !synth) return;
   try {
-    synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     if (!VOICE) VOICE = pickVoice();
-    if (VOICE) u.voice = VOICE;
+    if (VOICE && !VOICE_BAD) u.voice = VOICE;
     u.lang = 'en-US'; u.rate = o.rate || .96; u.pitch = o.pitch || 1.18; u.volume = 1;
-    u.onstart = () => bubble(text, true);
+    let started = false;
+    u.onstart = () => { started = true; VOICE_OK = true; bubble(text, true); };
     u.onend = u.onerror = () => bubble('', false);
-    synth.speak(u);
+    /* a chosen voice that never starts (some iPad voices are listed but not installed): drop it and use the default */
+    if (u.voice && !VOICE_OK) setTimeout(() => { if (!started && !VOICE_BAD && !synth.speaking) { VOICE_BAD = true; US.say(text, o); } }, 1500);
+    /* WebKit drops an utterance queued in the same tick as cancel(), so only cancel when something is playing, then wait a beat */
+    clearTimeout(speakT);
+    if (synth.speaking || synth.pending) { synth.cancel(); speakT = setTimeout(() => { synth.resume(); synth.speak(u); }, 60); }
+    else { synth.resume(); synth.speak(u); }
     bubble(text, true);
     clearTimeout(sayTimer); sayTimer = setTimeout(() => bubble('', false), 1200 + text.length * 90);
   } catch (e) {}
