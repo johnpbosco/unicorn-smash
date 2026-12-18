@@ -87,7 +87,8 @@ const DICT = new Set(COMMON.concat(Object.keys(E), Object.keys(COLORS), Object.k
 const has = w => DICT.has(String(w || '').toLowerCase());
 const add = list => list.forEach(w => DICT.add(String(w).toLowerCase()));
 
-US.words = { pic, hasPic, has, add, COLORS };
+const addPic = (w, emoji) => { E[String(w).toLowerCase()] = emoji; };
+US.words = { pic, hasPic, has, add, addPic, COLORS };
 
 /* ============================================================ levels */
 const CSS = `

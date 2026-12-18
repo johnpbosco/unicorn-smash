@@ -15,6 +15,7 @@ const ART = {
   battle: `<svg viewBox="0 0 100 100"><path d="M50 6l10 24 26-6-14 22 20 16-26 4 2 26-18-18-18 18 2-26-26-4 20-16-14-22 26 6z" fill="#ffd34d" stroke="#e0a21a" stroke-width="4" stroke-linejoin="round"/><path d="M50 30c-9-7-20 2-12 12l12 12 12-12c8-10-3-19-12-12z" fill="#ff6fae" stroke="#fff" stroke-width="3"/></svg>`,
   ponyword: `<svg viewBox="0 0 100 100"><g font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="24" text-anchor="middle" fill="#fff"><rect x="4" y="34" width="28" height="30" rx="7" fill="#3cc88e"/><text x="18" y="58">C</text><rect x="36" y="34" width="28" height="30" rx="7" fill="#ffbf2e"/><text x="50" y="58">A</text><rect x="68" y="34" width="28" height="30" rx="7" fill="#b4aac4"/><text x="82" y="58">T</text></g><g fill="none" stroke="#e7dcf5" stroke-width="3"><rect x="5.5" y="70" width="25" height="25" rx="6"/><rect x="37.5" y="70" width="25" height="25" rx="6"/><rect x="69.5" y="70" width="25" height="25" rx="6"/></g><path d="M50 4l4.5 9 10 1.3-7.3 7 1.8 9.8L50 26.4l-9 4.7 1.8-9.8-7.3-7 10-1.3z" fill="#ffd34d" stroke="#e0a21a" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
   search: `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="74" height="74" rx="14" fill="#fff" stroke="#c9b6ff" stroke-width="4"/><path d="M20 22L66 64" stroke="#ff9fcc" stroke-width="15" stroke-linecap="round" opacity=".75"/><path d="M20 66h46" stroke="#9fd8ff" stroke-width="15" stroke-linecap="round" opacity=".8"/><g font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="15" text-anchor="middle" fill="#5a3a86"><text x="20" y="27">S</text><text x="43" y="27">K</text><text x="66" y="27">B</text><text x="20" y="49">O</text><text x="43" y="49">U</text><text x="66" y="49">M</text><text x="20" y="71">S</text><text x="43" y="71">U</text><text x="66" y="71">N</text></g><circle cx="74" cy="74" r="15" fill="#fff8" stroke="#a46bff" stroke-width="6"/><path d="M85 85l9 9" stroke="#a46bff" stroke-width="8" stroke-linecap="round"/></svg>`,
+  letters: `<svg viewBox="0 0 100 100"><rect x="8" y="40" width="40" height="44" rx="12" fill="#fff3fa" stroke="#ff9fcc" stroke-width="4"/><text x="28" y="74" font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="34" text-anchor="middle" fill="#a046d6">b</text><rect x="52" y="22" width="40" height="44" rx="12" fill="#fff3fa" stroke="#9fd8ff" stroke-width="4" transform="rotate(8 72 44)"/><text x="72" y="56" font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="34" text-anchor="middle" fill="#ff6fae" transform="rotate(8 72 44)">a</text><path d="M14 10q6 6 0 12M22 6q10 10 0 20" fill="none" stroke="#a46bff" stroke-width="4" stroke-linecap="round"/><path d="M70 92c-7-4.6-9-8-7-11 1.7-2.4 5-1.9 7 .8 2-2.7 5.3-3.2 7-.8 2 3 0 6.4-7 11z" fill="#ff6fae"/></svg>`,
 };
 US.homeArt = ART;
 
@@ -28,8 +29,9 @@ const TILES = [
   { id: 'battle', label: 'Battle', say: 'Magic battle!', tb: 'linear-gradient(160deg,#fff0e0,#fff)', pony: 'cast' },
   { id: 'ponyword', label: 'Pony Word', say: 'Pony Word! Guess the secret word!', tb: 'linear-gradient(160deg,#e4ffe9,#fff)' },
   { id: 'wsearch', label: 'Word Search', say: 'Word Search! Find the hidden words!', tb: 'linear-gradient(160deg,#e3eeff,#fff)', art: 'search' },
+  { id: 'letters', label: 'Sounds', say: 'Letter sounds! Feed your pony!', tb: 'linear-gradient(160deg,#fff0f7,#fff)' },
 ];
-US.GAME_VIEWS = ['run', 'music', 'color', 'battle', 'ponyword', 'wsearch'];
+US.GAME_VIEWS = ['run', 'music', 'color', 'battle', 'ponyword', 'wsearch', 'letters'];
 
 function homeHTML() {
   return `<div class="wrap home-layout">
