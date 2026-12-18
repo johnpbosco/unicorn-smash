@@ -27,8 +27,9 @@ const TILES = [
   { id: 'color', label: 'Color', say: 'Color!', tb: 'linear-gradient(160deg,#e2fff0,#fff)' },
   { id: 'battle', label: 'Battle', say: 'Magic battle!', tb: 'linear-gradient(160deg,#fff0e0,#fff)', pony: 'cast' },
   { id: 'ponyword', label: 'Pony Word', say: 'Pony Word! Guess the secret word!', tb: 'linear-gradient(160deg,#e4ffe9,#fff)' },
+  { id: 'wsearch', label: 'Word Search', say: 'Word Search! Find the hidden words!', tb: 'linear-gradient(160deg,#e3eeff,#fff)', art: 'search' },
 ];
-US.GAME_VIEWS = ['run', 'music', 'color', 'battle', 'ponyword'];
+US.GAME_VIEWS = ['run', 'music', 'color', 'battle', 'ponyword', 'wsearch'];
 
 function homeHTML() {
   return `<div class="wrap home-layout">
@@ -36,7 +37,7 @@ function homeHTML() {
       <h1 class="title logo" aria-label="Unicorn Smash"><span class="lw w1" data-t="Unicorn"><b>Unicorn</b></span><span class="lw w2" data-t="Smash"><b>Smash</b></span><i class="ls s1"></i><i class="ls s2"></i><i class="ls s3"></i></h1>
       <div class="home-top"><div class="home-pony" id="homePony"></div></div>
     </div>
-    <div class="tiles">${TILES.map((t, i) => `<button class="tile${i < 1 ? '' : ''}" data-go="${t.id}" data-say="${esc(t.say)}" style="--tb:${t.tb}" aria-label="${t.label}"><div class="ic">${t.pony ? '' : ART[t.id]}</div><span>${t.label}</span>${US.views[t.id] && US.views[t.id].placeholder ? '<span class="soon">SOON</span>' : ''}</button>`).join('')}
+    <div class="tiles">${TILES.map((t, i) => `<button class="tile${i < 1 ? '' : ''}" data-go="${t.id}" data-say="${esc(t.say)}" style="--tb:${t.tb}" aria-label="${t.label}"><div class="ic">${t.pony ? '' : ART[t.art || t.id]}</div><span>${t.label}</span>${US.views[t.id] && US.views[t.id].placeholder ? '<span class="soon">SOON</span>' : ''}</button>`).join('')}
       <button class="tile" id="grownBtn" aria-label="Grown-ups" style="font-size:20px;color:#8b6bb5;--tb:linear-gradient(160deg,#f3eefa,#fff)"><div class="ring"></div><span style="width:56px;height:56px;opacity:.7">${US.icon("gear")}</span><span>Grown-ups</span></button>
     </div></div>`;
 }
